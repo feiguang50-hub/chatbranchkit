@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; font-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>ChatBranchKit · Offline conversation transfer</title>
+<style>
+:root{--teal:#00796f;--ink:#171d25;--sub:#57626b;--border:#d9dfe2;--mint:#e2f4f0;--paper:#f8f9fa;--rail:clamp(255px,22vw,355px);--side:clamp(315px,25vw,410px)}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:white;font:16px/1.5 "Segoe UI",system-ui,"PingFang SC",sans-serif}
+[hidden]{display:none!important}button,input,select,textarea{font:inherit;color:inherit}button,select,input,textarea{border:1px solid #a4afb5;border-radius:7px;padding:9px 12px;background:white;min-width:0}
+button,select,label{cursor:pointer}button{font-size:15px;font-weight:600}button:hover{background:#eef5f3}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #35b9a3;outline-offset:2px}
+h1,h2,p{margin:0}h1,h2{font-weight:720;letter-spacing:-.035em;line-height:1.22;overflow-wrap:anywhere}h1{font-size:clamp(23px,2.05vw,34px)}h2{font-size:clamp(22px,1.75vw,27px)}
+header,.row,.brand,.privacy,label{display:flex;align-items:center}header{height:74px;padding:0 2vw;border-bottom:1px solid var(--border);gap:22px}
+.brand{font-size:clamp(22px,2.1vw,31px);font-weight:800;letter-spacing:-.045em;gap:12px}
+.privacy{border-left:1px solid #8d969f;padding-left:22px;gap:9px;font-weight:500;font-size:14px}
+#lang{margin-left:auto;background:none;border:0}.dark{color:white;background:var(--ink);border:0;padding:11px 20px}.dark:hover{background:#35434d}
+main{display:grid;grid-template-columns:var(--rail) minmax(0,1fr) var(--side);height:calc(100dvh - 74px)}aside,article{padding:29px clamp(18px,1.8vw,30px);min-width:0;overflow:auto}aside:first-child{background:var(--paper);border-right:1px solid var(--border);padding-inline:clamp(14px,1.5vw,24px);display:flex;flex-direction:column;gap:19px}aside:last-child{border-left:1px solid var(--border)}
+.row{gap:10px}.row.split{justify-content:space-between;flex-wrap:wrap}small,.note{font-size:14px;color:var(--sub);line-height:1.5}.search{position:relative}.search svg{position:absolute;left:11px;color:var(--sub)}#query{padding-left:37px;width:100%;font-size:15px}
+#library{overflow:auto;min-height:92px;margin-inline:-6px}.chat{text-align:left;width:100%;display:block;padding:12px 14px;background:none;border:0;border-radius:0;border-bottom:1px solid var(--border);font-size:15px}.chat strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.02em}.chat small{display:block;font-weight:400;font-size:13px;margin-top:4px}
+.chat:hover{background:#ecefee}.chat[aria-pressed=true]{border:none;box-shadow:inset 4px 0 var(--teal);border-radius:7px;background:var(--mint)}
+.drop{padding:22px 10px;border:1.5px dashed #91a2a3;background:transparent;display:flex;align-items:center;flex-direction:column;gap:5px;font-size:14px}.drop svg{color:var(--teal);margin-bottom:6px}.drop small{font-weight:400;font-size:13px}.drag .drop{background:var(--mint);border-color:var(--teal)}
+.link{color:var(--teal);border:0;text-decoration:underline;text-underline-offset:3px;background:none;padding:3px 0;font-size:14px;font-weight:500}
+#controls{margin-top:22px;padding-bottom:21px;gap:12px;flex-wrap:wrap;font-size:14px}#controls label{gap:10px}#controls label:first-child{min-width:0;flex:1 1 210px}select{max-width:100%;padding:8px 10px;text-overflow:ellipsis}#branch{flex:1;max-width:330px}input[type=checkbox]{width:19px;height:19px;margin:0;accent-color:var(--teal);cursor:pointer;flex:none}
+.msg{border-top:1px solid var(--border);padding:21px 2px;display:grid;grid-template-columns:21px minmax(0,1fr);align-items:start;gap:0 18px;line-height:1.54}
+.msg input{margin-top:3px}.msg strong{font-size:15px}.msg p{white-space:pre-wrap;overflow-wrap:anywhere;grid-column:2;cursor:text;margin-top:5px;font-size:16px}.msg:has(:not(:checked)){} .msg:has(input:not(:checked)){color:#73808a}
+#warn{background:#fff5df;padding:9px 12px;font-size:13px;color:#744a09;margin:0 0 12px;border-radius:6px}
+.transfer h2{margin-bottom:24px}.transfer input,.transfer button:not(.link){display:block;width:100%}.transfer input{margin:8px 0;font-variant-numeric:tabular-nums}
+.count{margin:20px 0 10px;font:14px/1.5 Consolas,monospace}.meter{background:#e6e9ea;height:8px;border-radius:8px;overflow:hidden;margin-bottom:22px}.meter i{display:block;height:100%;background:var(--teal);border-radius:8px}
+.transfer button:not(.link){font-size:16px;margin:10px 0;padding:11px}.primary{background:var(--teal);color:white;border:1px solid var(--teal)}.primary:hover{background:#00655f}
+#pager{margin-top:21px}#pager button:not(.link){width:39px;font-size:17px;padding:4px 0;margin:0}#pageLabel{font-size:14px;font-variant-numeric:tabular-nums}
+#preview{width:100%;resize:vertical;font:13px/1.5 Consolas,monospace;color:#414d55;background:var(--paper);border-color:var(--border);padding:12px;height:185px}
+summary{cursor:pointer;color:var(--teal);font-size:14px;font-weight:600;padding:12px 0}#notice{position:fixed;bottom:19px;left:50%;transform:translateX(-50%);color:white;background:#163e39;border-radius:8px;padding:11px 19px;font-size:15px;max-width:90%;width:max-content;z-index:2}
+#notice.bad{background:#812f1b}#demo{font-size:12px;font-weight:600;color:var(--teal);letter-spacing:.02em}
+.rule{padding-top:18px;margin-top:12px;border-top:1px solid var(--border)}#more{display:block;margin:auto}#zero{padding:16px 0}
+@media(max-width:1050px){:root{--rail:230px;--side:270px}aside,article{padding:24px 16px}.msg{gap:0 10px}.msg p{font-size:15px}#query{font-size:14px}}
+@media(max-width:860px){main{height:auto;grid-template-columns:235px minmax(0,1fr)}aside:first-child{grid-row:1/3;position:sticky;top:0;max-height:100dvh}aside:last-child{border:0;border-top:1px solid var(--border)}.privacy{display:none}#library{max-height:46dvh}#messages{max-height:53dvh;overflow:auto}header{gap:12px;padding:0 15px}}
+@media(max-width:620px){header{height:60px;gap:4px;padding:0 12px}.brand{font-size:18px;gap:6px}.brand svg{width:25px}.dark,#lang{padding:9px 10px;font-size:13px}main{display:block}aside:first-child{position:static;border:0;border-bottom:1px solid var(--border);gap:10px;padding:16px}aside,article{padding:20px 16px}.drop{display:none}h2{font-size:20px}#library{min-height:0;max-height:155px;margin:0}.chat{padding:7px 11px}.chat small{font-size:12px;margin-top:0}.msg{padding:14px 0}#controls{margin-top:12px;padding-bottom:14px}#controls label:first-child{flex-basis:175px}#messages{max-height:45dvh}}
+</style></head>
+<body>
+<header>
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 40 40" width="39" height="39"><path fill="#008b7b" d="M1 10 20 1 39 10 20 21 1 30z"/><path fill="#00aa99" d="M1 10 20 1 39 10 20 20z"/><path fill="#006860" d="M20 20 39 10v20z"/><path fill="#019b8c" d="M20 20 39 30 20 39z"/></svg>ChatBranchKit</div>
+<span class="privacy"><svg width="17" height="19" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="9" width="16" height="12" rx="2"/><path d="M5 9V6a5 5 0 1 1 10 0v3M10 13v4"/></svg><span data-t="privacy"></span></span>
+<button id="lang">中文</button><button class="dark" id="open" data-t="open"></button>
+<input type="file" hidden multiple id="file" accept=".zip,.json,application/json,application/zip">
+</header>
+<main><aside>
+<div class="row split"><h2 data-t="chats"></h2><span id="demo" data-t="demo"></span></div>
+<label class="search"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8.5" cy="8.5" r="6.5"/><path d="m13 13 5 5"/></svg><input id="query" type="search" autocomplete="off" spellcheck="false"></label>
+<div id="library"></div>
+<button class="drop" id="drop"><svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v5q0 2 2 2h12q2 0 2-2v-5M12 16V3m-5 5 5-5 5 5"/></svg><span data-t="drop"></span><small>ChatGPT · Claude</small></button>
+<div class="row split"><button class="link" id="clear" data-t="clear"></button><button class="link" id="restore" data-t="restore"></button></div>
+</aside>
+<article>
+<h1 id="title"></h1>
+<div class="row split" id="controls"><label><span data-t="branch"></span><select id="branch"></select></label><label><input type="checkbox" id="all"><span data-t="all"></span></label></div>
+<p id="warn" hidden></p><div id="messages"></div>
+</article>
+<aside class="transfer">
+<h2 data-t="transfer"></h2>
+<label for="budget" data-t="budget"></label><input id="budget" type="number" min="256" max="1000000" value="4000" step="1">
+<small data-t="units"></small>
+<p class="count" id="count" aria-live="polite"></p><div class="meter"><i id="bar"></i></div>
+<button class="primary" id="save"></button>
+<div class="row split" id="pager"><button id="prev">←</button><span id="pageLabel"></span><button id="next">→</button></div>
+<button id="copy" data-t="copy"></button>
+<details id="details"><summary data-t="preview"></summary><textarea id="preview" readonly spellcheck="false"></textarea></details>
+<details id="redactions"><summary data-t="mask"></summary>
+<label class="note" for="terms" data-t="maskHelp"></label>
+<textarea id="terms" rows="3" style="width:100%;resize:vertical;margin:8px 0" maxlength="1800" spellcheck="false" autocomplete="off"></textarea></details>
+<p class="note rule" data-t="guide"></p>
+</aside></main>
+<div id="notice" role="status" hidden></div>
+<script id="core">
+'use strict';
+// Portable logic. The tests run this exact script in Node.
+const Kit = (() => {
+  const str = x => typeof x === 'string' ? x : '';
+  const size = s => { let n=0; for(const c of s) n++; return n; };
+  function normalize(o) {
+    if(!o || typeof o !== 'object') return;
+    const claude = Array.isArray(o.chat_messages);
+    if(!claude && (!o.mapping || typeof o.mapping !== 'object')) return;
+    const nodes = new Map(), parents = new Set();
+    const rows = claude ? o.chat_messages.map((m,i)=>[str(m?.uuid)||'row'+i,m]) : Object.entries(o.mapping);
+    const linear = claude && !rows.some(([,m])=>m?.parent_message_uuid);
+    let prior = '', omitted=0;
+    for (const [id,row] of rows) {
+      if (!row || typeof row !== 'object') continue;
+      if (nodes.has(id)) throw Error('duplicate');
+      const m = claude ? row : row.message;
+      const parent = linear ? prior : str(claude ? row.parent_message_uuid : row.parent);
+      const raw = claude ? m.sender : m?.author?.role;
+      const role = raw==='human' ? 'user' : raw;
+      let text='';
+      if (m && (role==='user'||role==='assistant') && !m.metadata?.is_visually_hidden_from_conversation && !m.hidden_in_chat) {
+        if (claude) {
+          const blocks = Array.isArray(m.content) ? m.content : [];
+          text = blocks.filter(b=>b?.type==='text' && !b.hidden_in_chat).map(b=>str(b.text)).join('\n');
+          if (!blocks.length) text=str(m.text)||str(m.content);
+          if (m.attachments?.length||m.files?.length||blocks.some(b=>b?.type!=='text')) omitted++;
+        } else if (!m.recipient || m.recipient==='all') {
+          const c=m.content;
+          if (!c?.content_type || ['text','multimodal_text'].includes(c.content_type)) {
+            const parts=Array.isArray(c?.parts)?c.parts:[];
+            text=parts.map(str).filter(Boolean).join('\n') || str(c?.text) || str(c);
+            if (parts.some(v=>typeof v!=='string')||m.metadata?.attachments?.length) omitted++;
+          } else omitted++;
+        }
+      }
+      if(!text.trim()) text='';
+      nodes.set(id,{id,parent,role,text:text.replace(/\r\n?/g,'\n')});
+      if (parent) parents.add(parent);
+      prior=id;
+    }
+    const leaves=[...nodes.keys()].filter(id=>!parents.has(id)).reverse();
+    if (!leaves.length && nodes.size) throw Error('cycle');
+    const active=str(o.current_node)||str(o.current_leaf_message_uuid);
+    if(nodes.has(active)) {
+      const old=leaves.indexOf(active);
+      if(old>=0) leaves.splice(old,1);
+      leaves.unshift(active);
+    }
+    const stamp=o.update_time??o.updated_at??o.create_time??o.created_at;
+    const date=new Date(typeof stamp==='number'?stamp*1000:str(stamp));
+    return {title:str(o.title)||str(o.name)||'—',source:claude?'Claude':'ChatGPT', nodes,leaves,
+      active,omitted,date:Number.isFinite(+date)?date.toISOString().slice(0,10):''};
+  }
+  function branch(chat,index) {
+    let node=chat?.nodes.get(chat.leaves[index]);
+    const seen=new Set(), result=[];
+    while(node) {
+      if(seen.has(node.id)) throw Error('cycle');
+      seen.add(node.id);
+      if(node.text) result.push(node);
+      node=chat.nodes.get(node.parent);
+    }
+    return result.reverse();
+  }
+  function parse(json) {
+    const raw=JSON.parse(json.replace(/^\uFEFF/,''));
+    const rows=Array.isArray(raw)?raw:Array.isArray(raw?.conversations)?raw.conversations:[raw];
+    return rows.map(normalize).filter(c=>c?.leaves.length);
+  }
+  function matches(chat,query) {
+    const q=query.trim().toLowerCase();
+    if(!q || chat.title.toLowerCase().includes(q)) return true;
+    for (const m of chat.nodes.values()) if (m.text.toLowerCase().includes(q)) return true;
+    return false;
+  }
+  // Search all paths without materializing every root-to-leaf transcript.
+  function matchingPath(chat,query) {
+    const q=query.trim().toLowerCase();
+    if(!q || chat.title.toLowerCase().includes(q)) return 0;
+    const visited=new Set();
+    for(const [index,id] of chat.leaves.entries()){
+      let m=chat.nodes.get(id);
+      while(m&&!visited.has(m.id)){
+        if(m.text.toLowerCase().includes(q))return index;
+        visited.add(m.id);m=chat.nodes.get(m.parent);
+      }
+    }
+    return 0;
+  }
+  function mask(messages,terms) {
+    const words=[...new Set(terms.split(/\r?\n/).map(s=>s.trim()).filter(Boolean))];
+    if(!words.length)return messages;
+    const escaped=words.sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^$()|[\]\\]/g,'\\$&'));
+    const pattern=new RegExp(escaped.join('|'),'gu');
+    return messages.map(m=>({...m,text:m.text.replace(pattern,'[redacted]')}));
+  }
+  // A character means one Unicode code point. All headings, whitespace and
+  // indentation count. Lines are literal Markdown code so links stay inert.
+  function split(messages,budget) {
+    if(!Number.isInteger(budget)||budget<256||budget>1000000) throw RangeError('budget');
+    const pages=[];
+    let buf='',left=0;
+    function start(){
+      if(pages.length>=10000) throw Error('limit');
+      if(buf) pages.push(buf);
+      buf='# Transcript · '+(pages.length+1)+'\n\n';
+      left=budget-size(buf);
+    }
+    for(const [i,m] of messages.entries()) {
+      const title='## '+(i+1)+' · '+(m.role==='user'?'User':'Assistant');
+      const text=m.text.replace(/\r\n?/g,'\n');
+      const length=size(text)+4*(1+(text.match(/\n/g)||[]).length)+2+size(title)+2;
+      if(!buf || length>left) start();
+      let head=title+'\n\n    ';
+      buf+=head; left-=size(head);
+      for(const c of text) {
+        const add=c==='\n'?'\n    ':c, cost=c==='\n'?5:1;
+        if(left<cost+2) {
+          buf+='\n\n';start();
+          head=title+' (continued)\n\n    ';
+          buf+=head; left-=size(head);
+        }
+        buf+=add;left-=cost;
+      }
+      buf+='\n\n';left-=2;
+    }
+    if(buf) pages.push(buf);
+    return pages;
+  }
+  const crcTable=Uint32Array.from({length:256},(_,x)=>{
+    for(let j=0;j<8;j++) x=(x>>>1)^((x&1)?0xedb88320:0);
+    return x;
+  });
+  function crc(bytes) {
+    let n=-1;
+    for(const b of bytes) n=(n>>>8)^crcTable[(n^b)&255];
+    return (n^-1)>>>0;
+  }
+  // Stored ZIP writer. Output names are generated, never taken from chat titles.
+  function pack(files) {
+    const chunks=[],directory=[],enc=new TextEncoder();
+    let offset=0,ds=0;
+    for(const [name,text] of files) {
+      const data=enc.encode(text),n=enc.encode(name);
+      const local=new Uint8Array(30+n.length),h=new DataView(local.buffer);
+      h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,2048,true);h.setUint16(12,33,true);
+      h.setUint32(14,crc(data),true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);
+      h.setUint16(26,n.length,true);local.set(n,30);
+      const central=new Uint8Array(46+n.length),d=new DataView(central.buffer);
+      d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);central.set(local.subarray(4,30),6);d.setUint32(42,offset,true);central.set(n,46);
+      chunks.push(local,data);directory.push(central);offset+=local.length+data.length;ds+=central.length;
+    }
+    const end=new DataView(new ArrayBuffer(22));
+    end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);
+    end.setUint32(12,ds,true);end.setUint32(16,offset,true);
+    return new Blob([...chunks,...directory,end.buffer],{type:'application/zip'});
+  }
+  const MAX=128*1024*1024;
+  async function read(files) {
+    let remaining=MAX;
+    const result=[],decode=new TextDecoder('utf-8',{fatal:true});
+    function consume(data) {result.push(...parse(decode.decode(data)))}
+    for(const file of files) {
+      if(!/\.zip$/i.test(file.name)) {
+        if(file.size>remaining) throw Error('limit');
+        remaining-=file.size;
+        consume(await file.arrayBuffer());continue;
+      }
+      // Only read the archive directory and conversation entries, never media.
+      const tail=new DataView(await file.slice(Math.max(0,file.size-65557)).arrayBuffer());
+      const u=(v,i)=>v.getUint32(i,true),s=(v,i)=>v.getUint16(i,true);
+      let e=tail.byteLength-22;
+      while(e>=0 && (u(tail,e)!==0x06054b50||e+22+s(tail,e+20)!==tail.byteLength)) e--;
+      if(e<0||s(tail,e+4)||s(tail,e+6)||s(tail,e+10)===65535) throw Error('zip');
+      const n=s(tail,e+10),len=u(tail,e+12),pos=u(tail,e+16);
+      if(len>16*1024*1024||pos+len>file.size) throw Error('zip');
+      const cd=new DataView(await file.slice(pos,pos+len).arrayBuffer());
+      let p=0,found=false;
+      for(let i=0;i<n;i++) {
+        if(u(cd,p)!==0x02014b50) throw Error('zip');
+        const name=new TextDecoder().decode(new Uint8Array(cd.buffer,p+46,s(cd,p+28)));
+        const method=s(cd,p+10),expected=u(cd,p+16),cl=u(cd,p+20),ul=u(cd,p+24),at=u(cd,p+42),flags=s(cd,p+8);
+        p+=46+s(cd,p+28)+s(cd,p+30)+s(cd,p+32);
+        if(!/(^|\/)conversations(?:[-_]\d+)?\.json$/i.test(name)||name.startsWith('__MACOSX/')) continue;
+        found=true;
+        if(ul>remaining||cl>MAX+1048576) throw Error('limit');
+        if((flags&1)||![0,8].includes(method)) throw Error('zip');
+        remaining-=ul;
+        const hdr=new DataView(await file.slice(at,at+30).arrayBuffer());
+        if(u(hdr,0)!==0x04034b50) throw Error('zip');
+        const start=at+30+s(hdr,26)+s(hdr,28);
+        if(start+cl>pos) throw Error('zip');
+        const raw=file.slice(start,start+cl);
+        let bytes;
+        if(method===0) bytes=new Uint8Array(await raw.arrayBuffer());
+        else {
+          const stream=raw.stream().pipeThrough(new DecompressionStream('deflate-raw'));
+          bytes=new Uint8Array(ul);let off=0;
+          for await (const chunk of stream) {
+            if(off+chunk.length>ul) throw Error('zip');
+            bytes.set(chunk,off);off+=chunk.length;
+          }
+          if(off!==ul) throw Error('zip');
+        }
+        if(bytes.length!==ul||crc(bytes)!==expected) throw Error('zip');
+        consume(bytes);
+      }
+      if(!found) throw Error('missing');
+    }
+    if(!result.length) throw Error('missing');
+    return result;
+  }
+  return {normalize,branch,parse,matches,matchingPath,mask,size,split,pack,read,crc};
+})();
+</script>
+<script type="application/json" id="samples">[{"title":"A field guide to tides","update_time":1768560000,"current_node":"c","mapping":{"a":{"parent":null,"message":{"author":{"role":"user"},"content":{"content_type":"text","parts":["Can you give me a beginner-friendly overview of ocean tides? I’m curious about what causes them, what the key terms mean, and how people use this information in everyday life."]}}},"b":{"parent":"a","message":{"author":{"role":"assistant"},"content":{"content_type":"text","parts":["Tides are the regular rise and fall of sea level. The gravitational pull of the Moon and the Sun plays a major part. The shape of a coastline also influences how high the water rises and when.\n\nFour terms to know\n\n• High tide is when the water reaches a local maximum.\n• Low tide is when it reaches a local minimum.\n• Tidal range is the height difference between the two.\n• Spring tides have a larger range and occur around new and full moons.\n\nIf you want to photograph the same rock pool twice, a tide chart can help you pick two days with similar water levels. Start with a chart for the closest suitable station and check the time zone."]}}},"c":{"parent":"b","message":{"author":{"role":"user"},"content":{"content_type":"text","parts":["That helps. What should I look for on a tide chart if I want to sketch the shoreline at low tide?"]}}},"d":{"parent":"b","message":{"author":{"role":"user"},"content":{"content_type":"text","parts":["Could you turn those four definitions into flashcards?"]}}},"e":{"parent":"d","message":{"author":{"role":"assistant"},"content":{"content_type":"text","parts":["1. Local maximum → High tide\n2. Local minimum → Low tide\n3. Height difference → Tidal range\n4. Larger range near new or full moon → Spring tides"]}}}}},{"name":"Designing a reading nook","updated_at":"2026-01-13T10:00:00Z","chat_messages":[{"uuid":"one","sender":"human","text":"I have a 1.6 metre window recess. What can I fit there?"},{"uuid":"two","parent_message_uuid":"one","sender":"assistant","content":[{"type":"text","text":"Try a compact chair, a side table and an adjustable lamp. Mark out the footprints with tape before buying anything."}]}]},{"name":"Weeknight dinners","updated_at":"2026-01-10T09:21:00Z","chat_messages":[{"uuid":"three","sender":"human","text":"What can I cook with chickpeas and a lemon?"},{"uuid":"four","sender":"assistant","text":"Mash chickpeas with lemon zest, juice and olive oil. Spread on toast and finish with parsley."}]}]</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const demo=JSON.parse($('samples').textContent);
+const labels={
+ mask:['Hide text in export','隐藏导出内容中的指定文字'],
+ maskHelp:['One exact phrase per line. Case-sensitive. Check the preview for missed details. Original messages stay visible here.','每行一项，区分大小写。只替换导出内容，原文仍显示在页面上。请核对预览。'],
+ privacy:['Local only','仅本地处理'],open:['Open export','打开导出文件'],chats:['Conversations','对话列表'],demo:['Demo','演示'],
+ search:['Search conversations…','搜索标题或消息…'],drop:['Drop a ZIP or JSON file','拖入 ZIP 或 JSON 文件'],clear:['Clear conversations','清空对话'],
+ restore:['Load demo','载入演示'],branch:['Branch','分支'],all:['Select all','全选'],transfer:['Transfer','迁移对话'],budget:['Characters per part','每段字符上限'],
+ units:['Includes Markdown formatting. Counts characters, not tokens.','包含 Markdown 格式字符，按字符计数，不等同于模型 token 数。'],
+ save:['Download Markdown','下载 Markdown'],zip:['Download all · ZIP','下载全部 · ZIP'],copy:['Copy part','复制本段'],preview:['Preview Markdown','预览 Markdown'],
+ guide:['Review the text for private details before sharing. Paste the parts in order in a new chat. Your files stay in this tab until you clear or close it.','请先查看内容，排除不想分享的信息，再依次粘贴到新对话。文件只在本页处理，清空或关闭即可。'],
+ noMatch:['No conversations found.','没有找到匹配的对话。'],empty:['Open a ChatGPT or Claude export','打开 ChatGPT 或 Claude 导出的文件'],
+ load:['Choose a ZIP archive or one or more conversation JSON files. The new selection replaces the current library.','可选择 ZIP 压缩包或多个对话 JSON 文件。新文件将替换当前对话列表。'],
+ invalid:['Could not read this export. Check its format or open conversations.json directly.','无法读取这份导出文件。请检查格式，或直接打开 conversations.json。'],
+ missing:['No supported conversations found. Choose a ChatGPT or Claude export.','未找到支持的对话，请选择 ChatGPT 或 Claude 导出文件。'],
+ limit:['Size limit reached. Try fewer JSON files or a larger part budget.','超出处理上限。请减少 JSON 文件数或提高每段字符上限。'],
+ zipError:['Unsupported or damaged ZIP. Extract the conversation JSON files locally and open them together.','压缩包受损或格式不支持，请在本地解压后同时选择对话 JSON 文件。'],
+ reading:['Reading local files…','正在本地读取…'],done:['Conversation library loaded.','已载入对话。'],copied:['Copied this part.','已复制本段。'],
+ manual:['Select and copy the preview text manually.','请手动复制预览框中选中的内容。'],user:['User','用户'],assistant:['Assistant','助手'],
+ blank:['No supported message text in this branch.','本分支没有支持的消息文本。'],warn:['Some content was omitted. Only visible user and assistant text is included.','部分内容未导入。只保留可见的用户和助手文本。'],
+ none:['Select messages to export.','请先选择要导出的消息。'],bad:['Enter 256 to 1,000,000 whole characters.','请输入 256 到 1,000,000 之间的整数。'],
+ current:['Current','当前'],path:['Path','分支'],more:['Show more','加载更多'],prev:['Previous part','上一段'],next:['Next part','下一段'],
+ error:['This branch has a broken message chain.','此分支的消息关系不完整。'],change:['Replace the open archive with the demo?','要用演示数据替换当前对话吗？'],
+};
+let zh=navigator.language.startsWith('zh');
+const t=k=>labels[k][+zh];
+let chats=[],active=-1,path=0,thread=[],chosen=new Set(),pages=[],page=0,sample=false,token=0,timeout,delay,show=100;
+const element=(tag,content,cls='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=content;return el};
+function notice(s,bad=false,sticky=false) {
+  clearTimeout(timeout);const el=$('notice');el.textContent=s;el.className=bad?'bad':'';el.hidden=!s;
+  if(!sticky)timeout=setTimeout(()=>el.hidden=true,bad?7500:2600);
+}
+function language() {
+  document.documentElement.lang=zh?'zh-CN':'en';$('lang').textContent=zh?'English':'中文';
+  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
+  $('query').placeholder=t('search');
+  for(const id of ['query','prev','next','preview']) $(id).setAttribute('aria-label',t(id==='query'?'search':id));
+  library();display(false);
+}
+function library() {
+  const box=$('library');box.replaceChildren();$('demo').hidden=!sample;$('restore').hidden=sample;$('clear').disabled=!chats.length;
+  let total=0;
+  for(const [i,c] of chats.entries()) {
+    if(!Kit.matches(c,$('query').value)) continue;
+    if(++total>show) break;
+    const btn=element('button','','chat');btn.setAttribute('aria-pressed',String(active===i));btn.title=c.title;
+    btn.append(element('strong',c.title),element('small',[c.source,c.date].filter(Boolean).join(' · ')));
+    btn.onclick=()=>{
+      const target=Kit.matchingPath(c,$('query').value),reset=active!==i||path!==target;
+      active=i;path=target;library();display(reset);document.querySelector('article').scrollTop=0;
+    };
+    box.append(btn);
+  }
+  if(!total && chats.length)box.append(element('p',t('noMatch'),'note'));
+  if(total>show){const more=element('button',t('more'),'link');more.id='more';more.onclick=()=>{show+=100;library()};box.append(more)}
+}
+function display(reset) {
+  const c=chats[active],box=$('messages'),pick=$('branch');box.replaceChildren();pick.replaceChildren();box.scrollTop=0;
+  $('title').textContent=c?c.title:t('empty');$('controls').hidden=!c;$('warn').hidden=true;
+  if(c){
+    for(const [i,id] of c.leaves.entries()) {
+      const text=c.nodes.get(id).text.slice(0,42).replace(/\s+/g,' ');
+      const tag=c.active===id?t('current'):t('path')+' '+(i+1);
+      pick.add(new Option(tag+(text?' · '+text:''),i));
+    }
+    pick.value=String(path);
+    $('warn').hidden=!c.omitted;$('warn').textContent=t('warn');
+  }
+  try{thread=Kit.branch(c,path)}catch{thread=[];notice(t('error'),true)}
+  if(reset)chosen=new Set(thread.map(m=>m.id));
+  if(!thread.length)box.append(element('p',t(c?'blank':'load'),'note'));
+  for(const m of thread) {
+    const row=element('div','','msg'),check=document.createElement('input');
+    const label=element('label','');check.type='checkbox';check.checked=chosen.has(m.id);
+    check.setAttribute('aria-label',t(m.role)+' · '+m.text.slice(0,50));
+    check.onchange=()=>{if(check.checked)chosen.add(m.id);else chosen.delete(m.id);update()};
+    label.append(element('strong',t(m.role)));label.onclick=()=>check.click();
+    const p=element('p',m.text);p.dir='auto';row.append(check,label,p);box.append(row);
+  }
+  update(reset);
+}
+function update(reset=true) {
+  $('all').disabled=!thread.length;
+  $('all').checked=!!thread.length&&chosen.size===thread.length;
+  $('all').indeterminate=chosen.size>0&&chosen.size<thread.length;
+  const budget=$('budget').valueAsNumber;
+  let reason=t('none');
+  try{pages=Kit.split(Kit.mask(thread.filter(m=>chosen.has(m.id)),$('terms').value),budget)}
+  catch(e){pages=[];reason=t(e.message==='budget'?'bad':'limit')}
+  if(reset||page>=pages.length) page=0;
+  const n=pages.length;
+  $('count').textContent=n?(zh?chosen.size+' 条消息 · '+n+' 段':chosen.size+' message'+(chosen.size===1?'':'s')+' · '+n+' part'+(n===1?'':'s')):reason;
+  $('save').textContent=t(n>1?'zip':'save');$('copy').disabled=$('save').disabled=!n;
+  $('pager').hidden=!n;turn();
+}
+function turn() {
+  const text=pages[page]||'',n=Kit.size(text);
+  $('preview').value=text;
+  $('pageLabel').textContent=(page+1)+' / '+pages.length+' · '+n+(zh?' 字符':' chars');
+  $('prev').disabled=!page;$('next').disabled=page>=pages.length-1;
+  $('bar').style.width=(n?n/$('budget').valueAsNumber*100:0)+'%';
+}
+function replace(items,isDemo=false){
+  ++token;chats=items;active=items.length?0:-1;path=0;sample=isDemo;show=100;
+  $('file').value='';$('query').value='';$('terms').value='';$('redactions').open=false;$('details').open=false;notice('');
+  library();display(true);
+}
+async function openFiles(list) {
+  const files=[...list];if(!files.length)return;
+  const id=++token;notice(t('reading'),false,true);
+  try{
+    const data=await Kit.read(files);
+    if(id!==token)return;
+    replace(data);notice(t('done'));
+  }catch(e){
+    if(id===token)notice(t(({limit:'limit',missing:'missing',zip:'zipError'})[e.message]||'invalid'),true);
+  }
+}
+$('open').onclick=$('drop').onclick=()=>$('file').click();
+$('file').onchange=e=>{openFiles(e.target.files);e.target.value=''};
+document.addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drag')});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drag')});
+document.addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drag');openFiles(e.dataTransfer.files)});
+$('clear').onclick=()=>replace([]);
+$('restore').onclick=()=>{if(!chats.length||confirm(t('change')))replace(demo.map(Kit.normalize),true)};
+$('query').oninput=()=>{clearTimeout(delay);delay=setTimeout(()=>{show=100;library()},110)};
+$('lang').onclick=()=>{zh=!zh;language()};
+$('branch').onchange=e=>{path=Number(e.target.value);display(true)};
+$('all').onchange=()=>{chosen=new Set($('all').checked?thread.map(m=>m.id):[]);display(false);page=0;turn()};
+$('budget').oninput=()=>update();
+$('terms').oninput=()=>update();
+$('prev').onclick=()=>{if(page>0){page--;turn()}};
+$('next').onclick=()=>{if(page<pages.length-1){page++;turn()}};
+$('copy').onclick=async()=>{
+  if(!pages.length)return;
+  try{await navigator.clipboard.writeText(pages[page]);notice(t('copied'))}
+  catch{$('details').open=true;$('preview').select();notice(t('manual'))}
+};
+$('save').onclick=()=>{
+  if(!pages.length)return;
+  const zip=pages.length>1,blob=zip?Kit.pack(pages.map((p,i)=>['part-'+String(i+1).padStart(5,'0')+'.md',p])):new Blob(pages,{type:'text/markdown;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='chatbranchkit.'+(zip?'zip':'md');
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+replace(demo.map(Kit.normalize),true);language();
+</script>
+</body></html>

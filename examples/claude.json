@@ -1,0 +1,40 @@
+[
+  {
+    "name": "Designing a reading nook",
+    "updated_at": "2026-01-13T10:00:00Z",
+    "chat_messages": [
+      {
+        "uuid": "one",
+        "sender": "human",
+        "text": "I have a 1.6 metre window recess. What can I fit there?"
+      },
+      {
+        "uuid": "two",
+        "parent_message_uuid": "one",
+        "sender": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": "Try a compact chair, a side table and an adjustable lamp. Mark out the footprints with tape before buying anything."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Weeknight dinners",
+    "updated_at": "2026-01-10T09:21:00Z",
+    "chat_messages": [
+      {
+        "uuid": "three",
+        "sender": "human",
+        "text": "What can I cook with chickpeas and a lemon?"
+      },
+      {
+        "uuid": "four",
+        "sender": "assistant",
+        "text": "Mash chickpeas with lemon zest, juice and olive oil. Spread on toast and finish with parsley."
+      }
+    ]
+  }
+]
