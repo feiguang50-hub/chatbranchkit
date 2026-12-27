@@ -1,547 +1,2446 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; font-src 'none'">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<link rel="icon" href="data:,">
-<title>ChatBranchKit · Offline conversation transfer</title>
-<style>
-:root{--teal:#00796f;--ink:#171d25;--sub:#57626b;--border:#d9dfe2;--mint:#e2f4f0;--paper:#f8f9fa;--rail:clamp(255px,22vw,355px);--side:clamp(315px,25vw,410px)}
-*{box-sizing:border-box}body{margin:0;color:var(--ink);background:white;font:16px/1.5 "Segoe UI",system-ui,"PingFang SC",sans-serif}
-[hidden]{display:none!important}button,input,select,textarea{font:inherit;color:inherit}button,select,input,textarea{border:1px solid #a4afb5;border-radius:7px;padding:9px 12px;background:white;min-width:0}
-button,select,label{cursor:pointer}button{font-size:15px;font-weight:600}button:hover{background:#eef5f3}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #35b9a3;outline-offset:2px}
-h1,h2,p{margin:0}h1,h2{font-weight:720;letter-spacing:-.035em;line-height:1.22;overflow-wrap:anywhere}h1{font-size:clamp(23px,2.05vw,34px)}h2{font-size:clamp(22px,1.75vw,27px)}
-header,.row,.brand,.privacy,label{display:flex;align-items:center}header{height:74px;padding:0 2vw;border-bottom:1px solid var(--border);gap:22px}
-.brand{font-size:clamp(22px,2.1vw,31px);font-weight:800;letter-spacing:-.045em;gap:12px}
-.privacy{border-left:1px solid #8d969f;padding-left:22px;gap:9px;font-weight:500;font-size:14px}
-#lang{margin-left:auto;background:none;border:0}.dark{color:white;background:var(--ink);border:0;padding:11px 20px}.dark:hover{background:#35434d}
-main{display:grid;grid-template-columns:var(--rail) minmax(0,1fr) var(--side);height:calc(100dvh - 74px)}aside,article{padding:29px clamp(18px,1.8vw,30px);min-width:0;overflow:auto}aside:first-child{background:var(--paper);border-right:1px solid var(--border);padding-inline:clamp(14px,1.5vw,24px);display:flex;flex-direction:column;gap:19px}aside:last-child{border-left:1px solid var(--border)}
-.row{gap:10px}.row.split{justify-content:space-between;flex-wrap:wrap}small,.note{font-size:14px;color:var(--sub);line-height:1.5}.search{position:relative}.search svg{position:absolute;left:11px;color:var(--sub)}#query{padding-left:37px;width:100%;font-size:15px}
-#library{overflow:auto;min-height:92px;margin-inline:-6px}.chat{text-align:left;width:100%;display:block;padding:12px 14px;background:none;border:0;border-radius:0;border-bottom:1px solid var(--border);font-size:15px}.chat strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.02em}.chat small{display:block;font-weight:400;font-size:13px;margin-top:4px}
-.chat:hover{background:#ecefee}.chat[aria-pressed=true]{border:none;box-shadow:inset 4px 0 var(--teal);border-radius:7px;background:var(--mint)}
-.drop{padding:22px 10px;border:1.5px dashed #91a2a3;background:transparent;display:flex;align-items:center;flex-direction:column;gap:5px;font-size:14px}.drop svg{color:var(--teal);margin-bottom:6px}.drop small{font-weight:400;font-size:13px}.drag .drop{background:var(--mint);border-color:var(--teal)}
-.link{color:var(--teal);border:0;text-decoration:underline;text-underline-offset:3px;background:none;padding:3px 0;font-size:14px;font-weight:500}
-#controls{margin-top:22px;padding-bottom:21px;gap:12px;flex-wrap:wrap;font-size:14px}#controls label{gap:10px}#controls label:first-child{min-width:0;flex:1 1 210px}select{max-width:100%;padding:8px 10px;text-overflow:ellipsis}#branch{flex:1;max-width:330px}input[type=checkbox]{width:19px;height:19px;margin:0;accent-color:var(--teal);cursor:pointer;flex:none}
-.msg{border-top:1px solid var(--border);padding:21px 2px;display:grid;grid-template-columns:21px minmax(0,1fr);align-items:start;gap:0 18px;line-height:1.54}
-.msg input{margin-top:3px}.msg strong{font-size:15px}.msg p{white-space:pre-wrap;overflow-wrap:anywhere;grid-column:2;cursor:text;margin-top:5px;font-size:16px}
-.msg label{gap:12px;flex-wrap:wrap}.msg label small{color:#824b0e;font-size:13px}.msg:has(input:checked) label small{display:none}.msg:has(input:not(:checked)) p{color:var(--sub)}
-#warn,#importIssue,#audit{background:#fff5df;padding:10px 12px;font-size:14px;color:#744a09;margin:0 0 12px;border-radius:6px}
-#importIssue.error{background:#fff0ed;color:#842818}#resume{color:inherit;margin-top:6px}
-#audit{background:var(--mint);color:#005d55}#audit.attention{background:#fff5df;color:#744a09}
-#inspect{display:flex;gap:8px;align-items:center;justify-content:center;color:var(--teal);border-color:#86b7b0}
-#review{width:min(760px,96vw);padding:0;border:1px solid var(--border);border-radius:12px;color:inherit;box-shadow:0 18px 72px #081f2b33}
-#review::backdrop{background:#112c3a66}#review .row{padding:14px 20px;gap:10px}#review h2{font-size:19px}
-#reviewText{margin:0;background:var(--paper);border-block:1px solid var(--border);white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;height:54dvh;padding:20px;font:15px/1.65 Consolas,monospace}
-#reviewStatus{padding:0 20px 12px;font-size:14px;color:var(--sub)}#reviewStatus:empty{display:none}
-.transfer h2{margin-bottom:24px}.transfer input,.transfer button:not(.link){display:block;width:100%}.transfer input{margin:8px 0;font-variant-numeric:tabular-nums}
-.count{margin:20px 0 10px;font:14px/1.5 Consolas,monospace}.meter{background:#e6e9ea;height:8px;border-radius:8px;overflow:hidden;margin-bottom:22px}.meter i{display:block;height:100%;background:var(--teal);border-radius:8px}
-.transfer button:not(.link){font-size:16px;margin:10px 0;padding:11px}.primary{background:var(--teal);color:white;border:1px solid var(--teal)}.primary:hover{background:#00655f}
-#pager{margin-top:21px}#pager button:not(.link){width:39px;font-size:17px;padding:4px 0;margin:0}#pageLabel{font-size:14px;font-variant-numeric:tabular-nums}
-summary{cursor:pointer;color:var(--teal);font-size:14px;font-weight:600;padding:12px 0}#notice{position:fixed;bottom:19px;left:50%;transform:translateX(-50%);color:white;background:#163e39;border-radius:8px;padding:11px 19px;font-size:15px;max-width:90%;width:max-content;z-index:2}
-#notice.bad{background:#812f1b}#demo{font-size:12px;font-weight:600;color:var(--teal);letter-spacing:.02em}
-.rule{padding-top:18px;margin-top:12px;border-top:1px solid var(--border)}#more{display:block;margin:auto}#zero{padding:16px 0}
-@media(max-width:1050px){:root{--rail:230px;--side:270px}aside,article{padding:24px 16px}.msg{gap:0 10px}.msg p{font-size:15px}#query{font-size:14px}}
-@media(max-width:860px){main{height:auto;grid-template-columns:235px minmax(0,1fr)}aside:first-child{grid-row:1/3;position:sticky;top:0;max-height:100dvh}aside:last-child{border:0;border-top:1px solid var(--border)}.privacy{display:none}#library{max-height:46dvh}#messages{max-height:53dvh;overflow:auto}header{gap:12px;padding:0 15px}}
-@media(max-width:620px){header{height:60px;gap:4px;padding:0 12px}.brand{font-size:18px;gap:6px}.brand svg{width:25px}.dark,#lang{padding:9px 10px;font-size:13px}main{display:block}aside:first-child{position:static;border:0;border-bottom:1px solid var(--border);gap:10px;padding:16px}aside,article{padding:20px 16px}.drop{display:none}h2{font-size:20px}#library{min-height:0;max-height:155px;margin:0}.chat{padding:7px 11px}.chat small{font-size:12px;margin-top:0}.msg{padding:14px 0}#controls{margin-top:12px;padding-bottom:14px}#controls label:first-child{flex-basis:175px}#messages{max-height:45dvh}#review .row{padding:12px}#reviewText{padding:14px;font-size:14px}}
-@media(max-width:385px){header{padding:0 8px}.brand{font-size:16px}.brand svg{width:20px}.dark,#lang{padding:9px 5px;font-size:12px}}
-</style></head>
-<body>
-<header>
-<div class="brand"><svg aria-hidden="true" viewBox="0 0 40 40" width="39" height="39"><path fill="#008b7b" d="M1 10 20 1 39 10 20 21 1 30z"/><path fill="#00aa99" d="M1 10 20 1 39 10 20 20z"/><path fill="#006860" d="M20 20 39 10v20z"/><path fill="#019b8c" d="M20 20 39 30 20 39z"/></svg>ChatBranchKit</div>
-<span class="privacy"><svg width="17" height="19" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="9" width="16" height="12" rx="2"/><path d="M5 9V6a5 5 0 1 1 10 0v3M10 13v4"/></svg><span data-t="privacy"></span></span>
-<button id="lang">中文</button><button class="dark" id="open" data-t="open"></button>
-<input type="file" hidden multiple id="file" accept=".zip,.json,application/json,application/zip">
-</header>
-<main><aside>
-<div class="row split"><h2 data-t="chats"></h2><span id="demo" data-t="demo"></span></div>
-<div id="importIssue" hidden role="alert"><p id="importText"></p><button class="link" id="resume" data-t="resume" hidden></button></div>
-<label class="search"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8.5" cy="8.5" r="6.5"/><path d="m13 13 5 5"/></svg><input id="query" type="search" autocomplete="off" spellcheck="false"></label>
-<div id="library"></div>
-<button class="drop" id="drop"><svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v5q0 2 2 2h12q2 0 2-2v-5M12 16V3m-5 5 5-5 5 5"/></svg><span data-t="drop"></span><small>ChatGPT · Claude</small></button>
-<div class="row split"><button class="link" id="clear" data-t="clear"></button><button class="link" id="restore" data-t="restore"></button></div>
-</aside>
-<article>
-<h1 id="title"></h1>
-<div class="row split" id="controls"><label><span data-t="branch"></span><select id="branch"></select></label><label><input type="checkbox" id="all"><span data-t="all"></span></label></div>
-<p id="warn" role="status" hidden></p><div id="messages"></div>
-</article>
-<aside class="transfer">
-<h2 data-t="transfer"></h2>
-<label for="budget" data-t="budget"></label><input id="budget" type="number" min="256" max="1000000" value="4000" step="1">
-<small data-t="units"></small>
-<p class="count" id="count" aria-live="polite"></p><div class="meter"><i id="bar"></i></div>
-<p id="audit" role="status" hidden></p>
-<button id="inspect" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.5"/></svg><span data-t="inspect"></span></button>
-<button class="primary" id="save"></button>
-<div class="row split" id="pager"><button id="prev">←</button><span id="pageLabel"></span><button id="next">→</button></div>
-<button id="copy" data-t="copy"></button>
-<details id="redactions"><summary data-t="mask"></summary>
-<label class="note" for="terms" data-t="maskHelp"></label>
-<textarea id="terms" rows="3" style="width:100%;resize:vertical;margin:8px 0" maxlength="1800" spellcheck="false" autocomplete="off"></textarea></details>
-<p class="note rule" data-t="guide"></p>
-</aside></main>
-<dialog id="review" aria-labelledby="reviewTitle">
-<div class="row split"><h2 id="reviewTitle" data-t="preview"></h2><button id="closeReview" data-t="edit"></button></div>
-<p id="reviewStatus"></p>
-<pre id="reviewText" tabindex="0"></pre>
-<div class="row split"><div class="row" style="padding:0"><button id="back">←</button><span id="position" aria-live="polite"></span><button id="forward">→</button></div><button class="primary" id="download"></button></div>
-</dialog>
-<div id="notice" role="status" hidden></div>
-<script id="core">
-'use strict';
-// Portable logic. The tests run this exact script in Node.
-const Kit = (() => {
-  const str = x => typeof x === 'string' ? x : '';
-  const size = s => { let n=0; for(const c of s) n++; return n; };
-  function normalize(o) {
-    if(!o || typeof o !== 'object') return;
-    const claude = Array.isArray(o.chat_messages);
-    if(!claude && (!o.mapping || typeof o.mapping !== 'object')) return;
-    const nodes = new Map(), parents = new Set();
-    const rows = claude ? o.chat_messages.map((m,i)=>[str(m?.uuid)||'row'+i,m]) : Object.entries(o.mapping);
-    const linear = claude && !rows.some(([,m])=>m?.parent_message_uuid);
-    let prior = '', omitted=0;
-    for (const [id,row] of rows) {
-      if (!row || typeof row !== 'object') continue;
-      if (nodes.has(id)) throw Error('duplicate');
-      const m = claude ? row : row.message;
-      const parentId = linear ? prior : str(claude ? row.parent_message_uuid : row.parent);
-      const parent = claude && parentId==='00000000-0000-0000-0000-000000000000' ? '' : parentId;
-      const raw = claude ? m.sender : m?.author?.role;
-      const role = raw==='human' ? 'user' : raw;
-      let text='';
-      if (m && (role==='user'||role==='assistant') && !m.metadata?.is_visually_hidden_from_conversation && !m.hidden_in_chat) {
-        if (claude) {
-          const blocks = Array.isArray(m.content) ? m.content : [];
-          text = blocks.filter(b=>b?.type==='text' && !b.hidden_in_chat).map(b=>str(b.text)).join('\n');
-          if (!blocks.length) text=str(m.text)||str(m.content);
-          if (m.attachments?.length||m.files?.length||blocks.some(b=>b?.type!=='text')) omitted++;
-        } else if (!m.recipient || m.recipient==='all') {
-          const c=m.content;
-          if (!c?.content_type || ['text','multimodal_text'].includes(c.content_type)) {
-            const parts=Array.isArray(c?.parts)?c.parts:[];
-            text=parts.map(str).filter(Boolean).join('\n') || str(c?.text) || str(c);
-            if (parts.some(v=>typeof v!=='string')||m.metadata?.attachments?.length) omitted++;
-          } else omitted++;
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; font-src 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="data:," />
+    <title>ChatBranchKit · Offline conversation transfer</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #fffefa;
+        --sidebar: #f6f4ef;
+        --inspector: #faf8f3;
+        --ink: #201e1a;
+        --muted: #625e57;
+        --line: #c8c2b9;
+        --hairline: #dedbd4;
+        --accent: #b53b16;
+        --wash: #fbe9dd;
+        --serif: Georgia, 'Times New Roman', 'Songti SC', 'Noto Serif CJK SC', serif;
+        --sans: 'Segoe UI', system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        --body: clamp(17px, 1.63vw, 25px);
+        --ui: clamp(16px, 1.5vw, 23px);
+        --small: clamp(14px, 1.3vw, 20px);
+        --space: clamp(16px, 1.4vw, 22px);
+        --control: clamp(41px, 3.25vw, 52px);
+        --gap: clamp(18px, 1.9vw, 30px);
+        --col: clamp(245px, 21.5vw, 365px);
+        --right: clamp(292px, 25.4vw, 414px);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--paper);
+        font: var(--ui) / 1.4 var(--serif);
+      }
+      h1,
+      h2,
+      p,
+      pre {
+        margin: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      button,
+      input,
+      textarea {
+        min-width: 0;
+        font: inherit;
+        color: inherit;
+        border: 1px solid #ada69c;
+        background: transparent;
+        border-radius: 6px;
+      }
+      button,
+      label,
+      summary,
+      footer > span,
+      .meta > span {
+        display: flex;
+        align-items: center;
+        gap: 0.6em;
+      }
+      button {
+        cursor: pointer;
+        min-height: var(--control);
+        justify-content: center;
+        padding: 0.31em 0.65em;
+      }
+      button:hover {
+        background: #ebe7df;
+      }
+      button:disabled {
+        opacity: 0.44;
+        cursor: default;
+      }
+      button.bare,
+      button.link {
+        padding: 0;
+        min-height: 0;
+        border: 0;
+        background: transparent;
+      }
+      .bare:hover,
+      .link {
+        color: var(--accent);
+      }
+      .link {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      input,
+      textarea {
+        background: var(--paper);
+        padding: 0.37em 0.6em;
+        width: 100%;
+      }
+      input:invalid {
+        border-color: #a5391f;
+      }
+      :focus-visible {
+        outline: 3px solid #cd603d;
+        outline-offset: 2px;
+      }
+      ::selection {
+        color: #341b0f;
+        background: #ffdda8;
+      }
+      svg {
+        flex: none;
+        width: 1.16em;
+        height: 1.16em;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      input[type='checkbox'] {
+        flex: none;
+        margin: 0;
+        appearance: none;
+        width: 1em;
+        height: 1em;
+        padding: 0;
+        border-radius: 0.18em;
+        border: 1.6px solid currentColor;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+      }
+      input[type='checkbox']:checked,
+      input[type='checkbox']:indeterminate {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      input[type='checkbox']:checked:after {
+        content: '';
+        width: 0.23em;
+        height: 0.5em;
+        transform: translateY(-0.07em) rotate(45deg);
+        border: solid white;
+        border-width: 0 2px 2px 0;
+      }
+      input[type='checkbox']:indeterminate:after {
+        content: '';
+        width: 0.55em;
+        height: 2px;
+        background: white;
+      }
+      label:has(input[type='checkbox']),
+      summary {
+        cursor: pointer;
+      }
+      .dark,
+      .primary {
+        color: #fffdf9;
+        border: 0;
+        font-weight: bold;
+      }
+      .dark {
+        background: #25221e;
+      }
+      .dark:hover {
+        background: #403a33;
+      }
+      .primary {
+        background: var(--accent);
+      }
+      .primary:hover {
+        background: #942d0e;
+      }
+      .compact {
+        display: none;
+      }
+      main {
+        display: grid;
+        grid-template-columns: var(--col) minmax(0, 1fr) var(--right);
+        height: 100vh;
+        height: 100dvh;
+      }
+      aside,
+      article {
+        overflow: auto;
+        min-width: 0;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: #cdc5b9 transparent;
+      }
+      aside {
+        display: flex;
+        flex-direction: column;
+      }
+      aside > * {
+        flex-shrink: 0;
+      }
+      .note,
+      #notice,
+      #warn,
+      #importIssue,
+      .attention {
+        font: clamp(14px, 1.03vw, 17px) / 1.5 var(--sans);
+      }
+      #warn,
+      #importIssue,
+      .attention {
+        padding: 10px 12px;
+        color: #743013;
+        background: #fce8d9;
+        border-left: 3px solid var(--accent);
+      }
+      #resume {
+        margin-top: 0.5em;
+      }
+
+      /* Library */
+      #rail {
+        background: var(--sidebar);
+        border-right: 1px solid var(--hairline);
+        padding: 0 var(--space);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.48em;
+        min-height: clamp(78px, 6.59vw, 102px);
+        font: 700 clamp(23px, 2.04vw, 33px) / 1 var(--sans);
+        letter-spacing: -0.04em;
+        padding-bottom: 0.25em;
+      }
+      .brand svg {
+        width: 1.46em;
+        height: 1.6em;
+        color: var(--accent);
+        stroke-width: 2.1;
+      }
+      #open {
+        width: 100%;
+        margin-bottom: var(--space);
+        gap: 0.9em;
+      }
+      #open svg {
+        width: 1.3em;
+        height: 1.3em;
+      }
+      .search {
+        position: relative;
+      }
+      .search svg {
+        position: absolute;
+        left: 0.6em;
+      }
+      .search input {
+        height: var(--control);
+        padding-left: 2.25em;
+        padding-right: 1.66em;
+        background: #fffcf6a6;
+      }
+      .search input:focus {
+        padding-right: 0.55em;
+      }
+      .search input::placeholder {
+        color: var(--muted);
+        opacity: 1;
+      }
+      .search kbd {
+        position: absolute;
+        right: 0.76em;
+        font: inherit;
+        pointer-events: none;
+      }
+      .search:focus-within kbd,
+      .search:has(input:not(:placeholder-shown)) kbd {
+        display: none;
+      }
+      #collection {
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--muted);
+        font: 600 clamp(11px, 1.03vw, 16px) / 1.2 var(--sans);
+        margin: 1.95em 0.2em 0.8em;
+        padding-bottom: 0.56em;
+        border-bottom: 1px solid var(--line);
+      }
+      #library {
+        min-height: 7em;
+        overflow: auto;
+        margin: 0 -0.4em;
+        flex: 1;
+        scrollbar-width: thin;
+        padding-bottom: 1em;
+      }
+      .chat {
+        display: block;
+        width: 100%;
+        text-align: left;
+        border: 0;
+        border-radius: 0;
+        padding: 0.5em 0.68em;
+        position: relative;
+      }
+      .chat + .chat:before {
+        content: '';
+        height: 1px;
+        position: absolute;
+        left: 0.55em;
+        right: 0.55em;
+        top: 0;
+        background: var(--hairline);
+      }
+      .chat[aria-pressed='true'] {
+        background: #f8e1d3;
+        border-radius: 8px;
+      }
+      .chat[aria-pressed='true']:before,
+      .chat[aria-pressed='true'] + .chat:before {
+        display: none;
+      }
+      .chat:focus-visible {
+        outline-offset: -3px;
+      }
+      .chat strong {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        font-size: 1.09em;
+        line-height: 1.08;
+        overflow-wrap: anywhere;
+        letter-spacing: -0.015em;
+      }
+      .chat small {
+        display: block;
+        color: #524e48;
+        margin-top: 0.16em;
+        font-size: 0.83em;
+        line-height: 1.35;
+      }
+      #library .note {
+        padding: 0 0.4em;
+      }
+      #more {
+        margin: 0.5em auto;
+      }
+      #clear {
+        align-self: flex-start;
+        margin: 0.65em 0.2em 1em;
+        font-size: 0.94em;
+        min-height: 2em;
+      }
+      #restore {
+        margin: 0 auto 1em 0;
+      }
+      footer {
+        display: flex;
+        justify-content: space-between;
+        border-top: 1px solid #bdb5a9;
+        min-height: clamp(52px, 4.8vw, 74px);
+        padding: 0 0.2em;
+        color: #4a4842;
+        font-size: 0.94em;
+        align-items: center;
+      }
+      #lang {
+        color: var(--ink);
+        font-family: var(--serif);
+        min-height: 36px;
+      }
+      #lang:hover {
+        color: var(--accent);
+      }
+      #importIssue {
+        margin-bottom: 12px;
+      }
+
+      /* The reading column */
+      article {
+        padding: clamp(18px, 1.5vw, 24px) clamp(22px, 2.1vw, 38px) 12dvh;
+      }
+      article > * {
+        max-width: 900px;
+        margin-inline: auto;
+      }
+      .meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1em;
+        color: #48433d;
+      }
+      .meta > span {
+        flex-wrap: wrap;
+        gap: 0.38em;
+      }
+      .meta > span svg {
+        width: 1.04em;
+      }
+      .meta i {
+        font-style: normal;
+        margin: 0 0.38em;
+      }
+      .meta label {
+        color: #2d2823;
+        white-space: nowrap;
+      }
+      h1 {
+        font-size: clamp(32px, 3.62vw, 58px);
+        line-height: 1.16;
+        letter-spacing: -0.038em;
+        margin-top: 0.64em;
+        overflow-wrap: anywhere;
+        text-wrap: balance;
+      }
+      #byline {
+        display: flex;
+        align-items: center;
+        gap: 0.7em;
+        color: #57524c;
+        margin-top: 0.26em;
+        border-bottom: 1px solid #bcb5ab;
+        padding-bottom: 0.92em;
+      }
+      #jump:before {
+        content: '·';
+        color: #57524c;
+      }
+      #jump:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      #warn {
+        margin-top: 0.7em;
+      }
+      #messages {
+        font-size: var(--body);
+        line-height: 1.38;
+        overflow-wrap: anywhere;
+      }
+      .msg {
+        display: grid;
+        grid-template-columns: 1em minmax(0, 1fr);
+        column-gap: 1.09em;
+        align-items: start;
+        row-gap: 0.27em;
+        margin-top: 1.45em;
+        padding-inline: 0.14em;
+      }
+      .msg label {
+        display: flex;
+        gap: 0.75em;
+        align-items: baseline;
+        flex-wrap: wrap;
+        cursor: pointer;
+        justify-self: start;
+        line-height: 1.16;
+      }
+      .msg strong {
+        font: 690 0.96em/1.17 var(--sans);
+        letter-spacing: -0.03em;
+      }
+      .msg input {
+        margin-top: 0.15em;
+      }
+      .msg .body {
+        grid-column: 2;
+        white-space: pre-wrap;
+      }
+      .msg input:checked + label small {
+        display: none;
+      }
+      .msg input:not(:checked) ~ .body,
+      .msg small {
+        color: #6b645c;
+        font-style: italic;
+      }
+      .msg code {
+        display: block;
+        margin-top: 1.12em;
+        padding-left: 1.15em;
+        border-left: 2px solid #c8c2b9;
+        font:
+          0.79em/1.54 Consolas,
+          monospace;
+      }
+      mark {
+        background: #f6da91;
+        color: inherit;
+        border-radius: 2px;
+      }
+      .fork {
+        margin: 0.7em 0 0 1.77em;
+        padding: 0.3em 0 0.1em;
+        position: relative;
+      }
+      .fork:before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 2px;
+        background: var(--accent);
+        height: 2.7em;
+      }
+      .fork > p {
+        font-style: italic;
+        color: #5e574f;
+        font-size: 0.9em;
+        margin: 0.15em 0 0.75em 1.6em;
+      }
+      .option {
+        padding: 0.19em 0 0.19em 2.55em;
+        position: relative;
+      }
+      .option:before {
+        content: '';
+        position: absolute;
+        top: -0.3em;
+        left: 0;
+        bottom: 50%;
+        width: 1.72em;
+        border-left: 2px solid var(--accent);
+        border-bottom: 2px solid var(--accent);
+        border-bottom-left-radius: 0.34em;
+      }
+      .option:not(:last-child):after {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 2px;
+        background: var(--accent);
+      }
+      .option button {
+        font: inherit;
+        display: flex;
+        text-align: left;
+        justify-content: space-between;
+        width: 100%;
+        padding: 0.25em 0.62em;
+        border: 0;
+        min-height: 1.92em;
+        line-height: 1.35;
+      }
+      .option button:before {
+        content: '';
+        position: absolute;
+        left: 1.34em;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 0.62em;
+        height: 0.62em;
+        border: 2px solid var(--accent);
+        border-radius: 50%;
+        background: var(--paper);
+      }
+      .option button[aria-pressed='true'] {
+        background: var(--wash);
+      }
+      .option button[aria-pressed='true']:before {
+        background: var(--accent);
+      }
+      .option svg {
+        width: 1em;
+        height: 1em;
+        color: var(--accent);
+        stroke-width: 2.2;
+      }
+      .option span {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .option button:hover span,
+      .option button:focus-visible span {
+        -webkit-line-clamp: unset;
+      }
+      #messages > .note {
+        margin-top: 1em;
+      }
+
+      /* Export inspector */
+      #transfer {
+        background: var(--inspector);
+        padding: clamp(24px, 3.24vw, 52px) clamp(18px, 1.74vw, 30px);
+        border-left: 1px solid var(--hairline);
+      }
+      #transfer h2 {
+        font-size: 1.8em;
+        line-height: 1.13;
+        letter-spacing: -0.045em;
+        border-bottom: 1px solid #b7afa6;
+        padding-bottom: 0.57em;
+      }
+      #transfer section,
+      #transfer details {
+        border-bottom: 1px solid var(--line);
+        padding: var(--gap) 0;
+      }
+      .selection strong {
+        font-size: 1.13em;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+      }
+      #meter {
+        display: flex;
+        gap: 2px;
+        border-radius: 2px;
+        overflow: hidden;
+        height: 0.34em;
+        background: #d1ccc4;
+        margin-top: 0.59em;
+      }
+      #meter.segmented {
+        background: transparent;
+      }
+      #meter i {
+        display: block;
+        height: 100%;
+        border-radius: 1px;
+        background: var(--accent);
+      }
+      #meter.segmented i {
+        flex: 1;
+      }
+      #meter.segmented i.off {
+        background: #d1ccc4;
+      }
+      #audit {
+        margin-top: 0.45em;
+        color: #5a554f;
+      }
+      #audit.attention {
+        color: #8a381b;
+      }
+      #redactions summary {
+        list-style: none;
+        font-size: 1.05em;
+      }
+      #redactions summary:hover {
+        color: var(--accent);
+      }
+      #redactions summary::-webkit-details-marker {
+        display: none;
+      }
+      #redactions .chevron {
+        margin-left: auto;
+        width: 0.95em;
+      }
+      #redactions[open] .chevron {
+        transform: rotate(180deg);
+      }
+      #terms {
+        resize: vertical;
+        font-family: var(--sans);
+        font-size: 0.8em;
+      }
+      #redactions .note {
+        color: var(--muted);
+        margin: 1em 0 0.7em;
+      }
+      .limit label {
+        margin-bottom: 0.55em;
+      }
+      #budget {
+        height: var(--control);
+        font-variant-numeric: tabular-nums;
+      }
+      #pager {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.4em;
+        color: var(--muted);
+        margin: var(--space) 0 2em;
+      }
+      #pageLabel {
+        font-size: 0.94em;
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+      }
+      .actions {
+        margin-top: auto;
+      }
+      #save {
+        width: 100%;
+        font-size: 0.94em;
+        min-height: calc(var(--control) * 1.14);
+        gap: 0.55em;
+        padding-inline: 0.35em;
+      }
+      #save span {
+        white-space: nowrap;
+      }
+      .pair {
+        display: flex;
+        align-items: center;
+        gap: 0.7em;
+      }
+      .actions .pair {
+        margin-top: 0.65em;
+      }
+      .actions .pair button {
+        flex: 1 0 0;
+        white-space: nowrap;
+        padding-inline: 0.25em;
+        font-size: 0.96em;
+        gap: 0.43em;
+      }
+      #drop {
+        display: none;
+      }
+      .drag #drop {
+        position: fixed;
+        inset: 8px;
+        z-index: 6;
+        display: grid;
+        place-items: center;
+        padding: 1em;
+        text-align: center;
+        color: var(--accent);
+        background: #fffaf1f2;
+        border: 2px dashed var(--accent);
+        pointer-events: none;
+      }
+      #notice {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: white;
+        background: #302e29;
+        border-radius: 7px;
+        padding: 10px 16px;
+        max-width: 90%;
+        width: max-content;
+        z-index: 2;
+      }
+      dialog {
+        color: inherit;
+        background: var(--paper);
+        border: 0;
+        padding: 0;
+      }
+      dialog::backdrop {
+        background: #261b1459;
+      }
+      #review {
+        width: min(820px, 96vw);
+        border-radius: 10px;
+        box-shadow: 0 20px 90px #1c130c40;
+        font-size: clamp(16px, 1.2vw, 20px);
+      }
+      #review .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8em;
+        padding: 1em 1.3em;
+        flex-wrap: wrap;
+      }
+      #reviewText {
+        padding: 1.6em;
+        background: var(--sidebar);
+        border-block: 1px solid var(--line);
+        font:
+          clamp(13px, 1.08vw, 18px) / 1.6 Consolas,
+          monospace;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        height: 55dvh;
+        overflow: auto;
+      }
+      #reviewStatus {
+        padding: 0 1.3em 1em;
+        color: var(--muted);
+      }
+      #reviewStatus:empty {
+        display: none;
+      }
+      #drawer {
+        width: min(90vw, 360px);
+        max-width: none;
+        height: 100dvh;
+        max-height: none;
+        margin: 0;
+      }
+      #drawer:has(#transfer) {
+        margin-left: auto;
+      }
+      #drawer aside {
+        height: 100%;
+        padding-top: 40px;
+        border: 0;
+      }
+      #shut {
+        position: absolute;
+        top: 0;
+        right: 8px;
+        width: 40px;
+        height: 40px;
+      }
+      :lang(zh-CN) body {
+        font-family: var(--sans);
+      }
+      :lang(zh-CN) .chat strong {
+        font-size: 1.02em;
+        line-height: 1.25;
+        letter-spacing: 0.01em;
+      }
+      :lang(zh-CN) h1,
+      :lang(zh-CN) #transfer h2 {
+        font-family: 'STZhongsong', 'Songti SC', 'SimSun', serif;
+        letter-spacing: 0.005em;
+      }
+      :lang(zh-CN) h1 {
+        font-size: clamp(27px, 3.28vw, 53px);
+      }
+      :lang(zh-CN) #messages {
+        font-size: clamp(16px, 1.33vw, 21px);
+        line-height: 1.68;
+      }
+      :lang(zh-CN) #collection {
+        letter-spacing: 0.04em;
+      }
+      :lang(zh-CN) .fork > p,
+      :lang(zh-CN) .msg small,
+      :lang(zh-CN) .msg input:not(:checked) ~ .body {
+        font-style: normal;
+      }
+      :lang(zh-CN) #transfer,
+      :lang(zh-CN) #rail,
+      :lang(zh-CN) .meta,
+      :lang(zh-CN) #byline {
+        font-size: 0.9em;
+      }
+      @media (max-height: 740px) {
+        :root {
+          --gap: 18px;
+        }
+        #transfer {
+          padding-block: 22px;
+        }
+        #transfer h2 {
+          font-size: 1.57em;
         }
       }
-      if(!text.trim()) text='';
-      nodes.set(id,{id,parent,role,text:text.replace(/\r\n?/g,'\n')});
-      if (parent) parents.add(parent);
-      prior=id;
-    }
-    const leaves=[...nodes.keys()].filter(id=>!parents.has(id)).reverse();
-    if (!leaves.length && nodes.size) throw Error('cycle');
-    const active=str(o.current_node)||str(o.current_leaf_message_uuid);
-    if(nodes.has(active)) {
-      const old=leaves.indexOf(active);
-      if(old>=0) leaves.splice(old,1);
-      leaves.unshift(active);
-    }
-    const stamp=o.update_time??o.updated_at??o.create_time??o.created_at;
-    const date=new Date(typeof stamp==='number'?stamp*1000:str(stamp));
-    return {title:str(o.title)||str(o.name)||'—',source:claude?'Claude':'ChatGPT', nodes,leaves,
-      excluded:new Set(),lastPath:0,
-      active,omitted,date:Number.isFinite(+date)?date.toISOString().slice(0,10):''};
-  }
-  function trace(chat,index) {
-    let node=chat?.nodes.get(chat.leaves[index]);
-    const seen=new Set(), result=[];
-    while(node) {
-      if(seen.has(node.id)) throw Error('cycle');
-      seen.add(node.id);
-      if(node.text) result.push(node);
-      if(!node.parent) break;
-      node=chat.nodes.get(node.parent);
-    }
-    return {messages:result.reverse(),missingParent:seen.size>0&&!node};
-  }
-  function branch(chat,index) {return trace(chat,index).messages}
-  // IDs are only unique inside a conversation. Shared nodes keep their
-  // exclusions across paths. Select-all only affects the current path.
-  function select(chat,messages,include) {
-    for(const {id} of messages) {
-      if(include) chat.excluded.delete(id);
-      else chat.excluded.add(id);
-    }
-  }
-  function selected(chat,messages) {
-    return messages.filter(m=>!chat.excluded.has(m.id));
-  }
-  function parse(json,stats) {
-    const raw=JSON.parse(json.replace(/^\uFEFF/,''));
-    const rows=Array.isArray(raw)?raw:Array.isArray(raw?.conversations)?raw.conversations:[raw];
-    const chats=rows.map(normalize).filter(c=>c?.leaves.length);
-    if(stats) stats.skippedRows+=rows.length-chats.length;
-    return chats;
-  }
-  function matches(chat,query) {
-    const q=query.trim().toLowerCase();
-    if(!q || chat.title.toLowerCase().includes(q)) return true;
-    for (const m of chat.nodes.values()) if (m.text.toLowerCase().includes(q)) return true;
-    return false;
-  }
-  // Search all paths without materializing every root-to-leaf transcript.
-  function matchingPath(chat,query) {
-    const q=query.trim().toLowerCase();
-    if(!q || chat.title.toLowerCase().includes(q)) return 0;
-    const visited=new Set();
-    for(const [index,id] of chat.leaves.entries()){
-      let m=chat.nodes.get(id);
-      while(m&&!visited.has(m.id)){
-        if(m.text.toLowerCase().includes(q))return index;
-        visited.add(m.id);m=chat.nodes.get(m.parent);
-      }
-    }
-    return 0;
-  }
-  function mask(messages,terms,stats) {
-    const words=[...new Set(terms.split(/\r?\n/).map(s=>s.trim()).filter(Boolean))];
-    if(!words.length)return messages;
-    const escaped=words.sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^$()|[\]\\]/g,'\\$&'));
-    const pattern=new RegExp(escaped.join('|'),'gu');
-    return messages.map(m=>({...m,text:m.text.replace(pattern,()=>{
-      if(stats) stats.replacements++;
-      return '[redacted]';
-    })}));
-  }
-  // A character means one Unicode code point. All headings, whitespace and
-  // indentation count. Lines are literal Markdown code so links stay inert.
-  function split(messages,budget) {
-    if(!Number.isInteger(budget)||budget<256||budget>1000000) throw RangeError('budget');
-    const pages=[];
-    let buf='',left=0;
-    function start(){
-      if(buf) pages.push(buf);
-      if(pages.length>=10000) throw Error('limit');
-      buf='# Transcript · '+(pages.length+1)+'\n\n';
-      left=budget-size(buf);
-    }
-    for(const [i,m] of messages.entries()) {
-      const title='## '+(i+1)+' · '+(m.role==='user'?'User':'Assistant');
-      const text=m.text.replace(/\r\n?/g,'\n');
-      const length=size(text)+4*(1+(text.match(/\n/g)||[]).length)+2+size(title)+2;
-      if(!buf || length>left) start();
-      let head=title+'\n\n    ';
-      buf+=head; left-=size(head);
-      let lineEnd=0,wordEnd=0;
-      for(const c of text) {
-        const add=c==='\n'?'\n    ':c, cost=c==='\n'?5:1;
-        if(left<cost+2) {
-          // Keep whole lines or words when there is a nearby boundary.
-          // Track string offsets separately from the Unicode character budget.
-          const cut=lineEnd||wordEnd||buf.length,tail=buf.slice(cut);
-          buf=buf.slice(0,cut);
-          buf+='\n\n';start();
-          head=title+' (continued)\n\n    '+tail;
-          buf+=head; left-=size(head);
-          lineEnd=wordEnd=0;
+      @media (max-width: 1120px) {
+        :root {
+          --col: 221px;
+          --right: 253px;
+          --space: 14px;
+          --control: 40px;
+          --gap: 18px;
         }
-        buf+=add;left-=cost;
-        if(left<=budget*.18){
-          if(c==='\n') lineEnd=buf.length;
-          else if(/\s|[。！？；，、]/u.test(c)) wordEnd=buf.length;
+        .brand {
+          font-size: 21px;
+          gap: 0.25em;
+          min-height: 66px;
+        }
+        article {
+          padding-inline: 20px;
+        }
+        #transfer {
+          padding-inline: 16px;
+        }
+        .actions .pair button {
+          font-size: 15px;
+        }
+        .pair {
+          gap: 7px;
+        }
+        .msg {
+          column-gap: 0.75em;
+        }
+        .fork {
+          margin-left: 1.1em;
+        }
+        .option {
+          padding-left: 2.12em;
         }
       }
-      buf+='\n\n';left-=2;
-    }
-    if(buf) pages.push(buf);
-    return pages;
-  }
-  const crcTable=Uint32Array.from({length:256},(_,x)=>{
-    for(let j=0;j<8;j++) x=(x>>>1)^((x&1)?0xedb88320:0);
-    return x;
-  });
-  function crc(bytes) {
-    let n=-1;
-    for(const b of bytes) n=(n>>>8)^crcTable[(n^b)&255];
-    return (n^-1)>>>0;
-  }
-  // Stored ZIP writer. Output names are generated, never taken from chat titles.
-  function pack(files) {
-    const chunks=[],directory=[],enc=new TextEncoder();
-    let offset=0,ds=0;
-    for(const [name,text] of files) {
-      const data=enc.encode(text),n=enc.encode(name);
-      const local=new Uint8Array(30+n.length),h=new DataView(local.buffer);
-      h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,2048,true);h.setUint16(12,33,true);
-      h.setUint32(14,crc(data),true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);
-      h.setUint16(26,n.length,true);local.set(n,30);
-      const central=new Uint8Array(46+n.length),d=new DataView(central.buffer);
-      d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);central.set(local.subarray(4,30),6);d.setUint32(42,offset,true);central.set(n,46);
-      chunks.push(local,data);directory.push(central);offset+=local.length+data.length;ds+=central.length;
-    }
-    const end=new DataView(new ArrayBuffer(22));
-    end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);
-    end.setUint32(12,ds,true);end.setUint32(16,offset,true);
-    return new Blob([...chunks,...directory,end.buffer],{type:'application/zip'});
-  }
-  const MAX=128*1024*1024;
-  async function read(files,stats={}) {
-    let remaining=MAX;
-    const result=[],decode=new TextDecoder('utf-8',{fatal:true});
-    Object.assign(stats,{skippedFiles:0,skippedRows:0});
-    function consume(data) {
-      const rows={skippedRows:0},parsed=parse(decode.decode(data),rows);
-      if(!parsed.length) stats.skippedFiles++;
-      else stats.skippedRows+=rows.skippedRows;
-      for(const chat of parsed) result.push(chat);
-    }
-    for(const file of files) {
-      if(!/\.zip$/i.test(file.name)) {
-        if(file.size>remaining) throw Error('limit');
-        remaining-=file.size;
-        consume(await file.arrayBuffer());continue;
+      @media (max-width: 920px) {
+        .compact {
+          display: flex;
+          background: var(--sidebar);
+          height: 56px;
+          align-items: center;
+          justify-content: space-between;
+          border-bottom: 1px solid var(--hairline);
+          padding-inline: 14px;
+        }
+        .compact button {
+          font: 600 16px var(--sans);
+          min-height: 36px;
+        }
+        #openLibrary {
+          border: 0;
+          padding: 6px 2px;
+        }
+        #openLibrary svg {
+          color: var(--accent);
+          stroke-width: 2.1;
+        }
+        main {
+          display: block;
+          height: calc(100dvh - 56px);
+        }
+        main > aside {
+          display: none;
+        }
+        article {
+          height: 100%;
+          max-width: 768px;
+          margin: auto;
+          padding: 19px 20px 5em;
+        }
+        .meta {
+          font-size: 0.94em;
+          gap: 0.5em;
+        }
+        h1 {
+          font-size: clamp(25px, 6.9vw, 45px);
+        }
+        :lang(zh-CN) h1 {
+          font-size: clamp(22px, 6.85vw, 42px);
+        }
+        .fork {
+          margin-left: 0.2em;
+        }
+        .option {
+          padding-block: 4px;
+        }
+        .option button {
+          min-height: 41px;
+        }
+        .msg label {
+          min-height: 28px;
+        }
+        .msg {
+          margin-top: 1.2em;
+          row-gap: 0;
+        }
+        .msg input {
+          margin-top: 2px;
+        }
+        .search kbd {
+          display: none;
+        }
+        #review .row {
+          padding: 0.7em;
+        }
+        #reviewText {
+          padding: 1em;
+        }
+        #review h2 {
+          font-size: 1.18em;
+        }
+        #review .pair button {
+          min-width: 36px;
+          padding: 0.25em;
+        }
+        #review .row {
+          gap: 0.4em;
+        }
+        #review .row .primary {
+          flex: 1;
+          min-width: max-content;
+        }
       }
-      // Only read the archive directory and conversation entries, never media.
-      const tail=new DataView(await file.slice(Math.max(0,file.size-65557)).arrayBuffer());
-      const u=(v,i)=>v.getUint32(i,true),s=(v,i)=>v.getUint16(i,true);
-      let e=tail.byteLength-22;
-      while(e>=0 && (u(tail,e)!==0x06054b50||e+22+s(tail,e+20)!==tail.byteLength)) e--;
-      if(e<0||s(tail,e+4)||s(tail,e+6)||s(tail,e+10)===65535) throw Error('zip');
-      const n=s(tail,e+10),len=u(tail,e+12),pos=u(tail,e+16);
-      if(len>16*1024*1024||pos+len>file.size) throw Error('zip');
-      const cd=new DataView(await file.slice(pos,pos+len).arrayBuffer());
-      let p=0,found=false;
-      for(let i=0;i<n;i++) {
-        if(u(cd,p)!==0x02014b50) throw Error('zip');
-        const name=new TextDecoder().decode(new Uint8Array(cd.buffer,p+46,s(cd,p+28)));
-        const method=s(cd,p+10),expected=u(cd,p+16),cl=u(cd,p+20),ul=u(cd,p+24),at=u(cd,p+42),flags=s(cd,p+8);
-        p+=46+s(cd,p+28)+s(cd,p+30)+s(cd,p+32);
-        if(!/(^|\/)conversations(?:[-_]\d+)?\.json$/i.test(name)||name.startsWith('__MACOSX/')) continue;
-        found=true;
-        if(ul>remaining||cl>MAX+1048576) throw Error('limit');
-        if((flags&1)||![0,8].includes(method)) throw Error('zip');
-        remaining-=ul;
-        const hdr=new DataView(await file.slice(at,at+30).arrayBuffer());
-        if(u(hdr,0)!==0x04034b50) throw Error('zip');
-        const start=at+30+s(hdr,26)+s(hdr,28);
-        if(start+cl>pos) throw Error('zip');
-        const raw=file.slice(start,start+cl);
-        let bytes;
-        if(method===0) bytes=new Uint8Array(await raw.arrayBuffer());
-        else {
-          const stream=raw.stream().pipeThrough(new DecompressionStream('deflate-raw'));
-          bytes=new Uint8Array(ul);let off=0;
-          for await (const chunk of stream) {
-            if(off+chunk.length>ul) throw Error('zip');
-            bytes.set(chunk,off);off+=chunk.length;
+      @media (max-width: 470px) {
+        :root {
+          --body: 18px;
+        }
+        .meta svg {
+          display: none;
+        }
+        #byline {
+          font-size: 0.95em;
+        }
+        .meta,
+        .meta > span {
+          gap: 0.35em;
+        }
+        .meta i {
+          margin: 0 0.16em;
+        }
+        article {
+          padding-inline: 16px;
+        }
+        #reader .option span {
+          -webkit-line-clamp: 3;
+        }
+        .msg .body {
+          padding-top: 4px;
+        }
+        .msg code {
+          padding-left: 0.65em;
+          font-size: 0.76em;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      width="0"
+      height="0"
+      style="position: absolute"
+    >
+      <symbol id="folder" viewBox="0 0 24 24">
+        <path
+          d="M3 8V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v1M4.4 20h13.9a2 2 0 0 0 2-1.6l1.5-7a1.2 1.2 0 0 0-1.2-1.5H6.5a2 2 0 0 0-2 1.6l-1.1 6A2 2 0 0 0 5 20M3.4 18 3 8"
+        />
+      </symbol>
+      <symbol id="search" viewBox="0 0 24 24">
+        <circle cx="10.3" cy="10.3" r="7.4" />
+        <path d="m16 16 5 5" />
+      </symbol>
+      <symbol id="trash" viewBox="0 0 24 24">
+        <path d="M3 6h18M9 6V3h6v3M5.5 6l1 13a2 2 0 0 0 2 2H16a2 2 0 0 0 2-2l.7-13M10 10v7m4-7v7" />
+      </symbol>
+      <symbol id="lock" viewBox="0 0 24 24">
+        <rect x="4" y="10" width="16" height="12" rx="2" />
+        <path d="M7 10V7a5 5 0 0 1 10 0v3" />
+      </symbol>
+      <symbol id="paper" viewBox="0 0 24 24"><path d="M5 2h9l5 5v14H5zm9 0v6h5" /></symbol>
+      <symbol id="eye" viewBox="0 0 24 24">
+        <path d="M2 12C7 2 17 2 22 12 17 22 7 22 2 12Z" />
+        <circle cx="12" cy="12" r="3.5" />
+      </symbol>
+      <symbol id="hide" viewBox="0 0 24 24">
+        <path
+          d="M3 21 21 3M5.4 16.4A19 19 0 0 1 2 12c4-6 8-8 14-6m3 2a16 16 0 0 1 3 4c-4 6-8 8-14 6m1-4a3.5 3.5 0 0 1 5-5m1 3a3 3 0 0 1-3 3"
+        />
+      </symbol>
+      <symbol id="export" viewBox="0 0 24 24">
+        <path d="M12 2v13m-5-5 5 5 5-5M3 15v5a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-5" />
+      </symbol>
+      <symbol id="clone" viewBox="0 0 24 24">
+        <rect x="3" y="6" width="14" height="15" rx="2" />
+        <path d="M8 6V4q0-2 2-2h9q2 0 2 2v12q0 2-2 2h-2" />
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5" /></symbol>
+      <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" /></symbol>
+      <symbol id="tree" viewBox="0 0 30 34">
+        <path d="M6 23V12m0 5h7c6 0 10-4 11-10" />
+        <circle cx="6" cy="27" r="4" />
+        <circle cx="6" cy="8" r="4" />
+        <circle cx="24" cy="5" r="4" />
+      </symbol>
+      <symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" /></symbol>
+      <symbol id="menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16" /></symbol>
+    </svg>
+
+    <header class="compact">
+      <button id="openLibrary" aria-haspopup="dialog">
+        <svg><use href="#menu" /></svg>ChatBranchKit
+      </button>
+      <button id="openSettings" class="primary" aria-haspopup="dialog">
+        <span data-t="transfer"></span><svg><use href="#export" /></svg>
+      </button>
+    </header>
+    <main>
+      <aside id="rail">
+        <div class="brand">
+          <svg><use href="#tree" /></svg>ChatBranchKit
+        </div>
+        <button class="dark" id="open">
+          <svg><use href="#folder" /></svg><span data-t="open"></span>
+        </button>
+        <input
+          type="file"
+          hidden
+          multiple
+          id="file"
+          accept=".zip,.json,application/json,application/zip"
+        />
+        <div id="importIssue" hidden role="alert">
+          <p id="importText"></p>
+          <button class="link" id="resume" data-t="resume" hidden></button>
+        </div>
+        <label class="search"
+          ><svg><use href="#search" /></svg
+          ><input
+            id="query"
+            type="search"
+            autocomplete="off"
+            spellcheck="false"
+            aria-keyshortcuts="/"
+          /><kbd>/</kbd></label
+        >
+        <h2 id="collection"></h2>
+        <nav id="library"></nav>
+        <button class="bare" id="clear">
+          <svg><use href="#trash" /></svg><span data-t="clear"></span>
+        </button>
+        <button class="link" id="restore" data-t="restore"></button>
+        <footer>
+          <span
+            ><svg><use href="#lock" /></svg><span data-t="privacy"></span></span
+          ><button class="bare" id="lang">中文</button>
+        </footer>
+      </aside>
+      <article id="reader">
+        <div class="meta" id="meta">
+          <span
+            ><svg><use href="#paper" /></svg><span id="source"></span><i id="slash">/</i
+            ><time id="date"></time
+          ></span>
+          <label><input type="checkbox" id="all" /><span data-t="all"></span></label>
+        </div>
+        <h1 id="title" dir="auto"></h1>
+        <div id="byline"><span id="length"></span><button class="bare" id="jump"></button></div>
+        <p id="warn" role="status" hidden></p>
+        <div id="messages"></div>
+      </article>
+      <aside id="transfer">
+        <h2 data-t="transfer"></h2>
+        <section class="selection">
+          <strong id="count" aria-live="polite"></strong>
+          <div id="meter" aria-hidden="true"></div>
+          <p id="audit" role="status" hidden></p>
+        </section>
+        <details id="redactions">
+          <summary>
+            <svg><use href="#hide" /></svg><span data-t="mask"></span
+            ><svg class="chevron"><use href="#down" /></svg>
+          </summary>
+          <label for="terms" class="note" data-t="maskHelp"></label>
+          <textarea
+            id="terms"
+            rows="3"
+            maxlength="1800"
+            spellcheck="false"
+            autocomplete="off"
+          ></textarea>
+        </details>
+        <section class="limit">
+          <label for="budget" data-t="budget"></label>
+          <input id="budget" type="number" min="256" max="1000000" value="4000" step="1" required />
+        </section>
+        <div id="pager">
+          <button id="prev">←</button><span id="pageLabel" aria-live="polite"></span
+          ><button id="next">→</button>
+        </div>
+        <div class="actions">
+          <button class="primary" id="save">
+            <svg><use href="#export" /></svg><span></span>
+          </button>
+          <div class="pair">
+            <button id="copy">
+              <svg><use href="#clone" /></svg><span></span>
+            </button>
+            <button id="inspect" aria-haspopup="dialog">
+              <svg><use href="#eye" /></svg><span data-t="inspect"></span>
+            </button>
+          </div>
+        </div>
+      </aside>
+    </main>
+    <dialog id="drawer">
+      <button class="bare" id="shut">
+        <svg><use href="#close" /></svg>
+      </button>
+    </dialog>
+    <dialog id="review" aria-labelledby="reviewTitle">
+      <div class="row">
+        <h2 id="reviewTitle" data-t="preview"></h2>
+        <button id="closeReview" data-t="edit"></button>
+      </div>
+      <p id="reviewStatus"></p>
+      <pre id="reviewText" tabindex="0"></pre>
+      <div class="row">
+        <div class="pair">
+          <button id="back">←</button><span id="position" aria-live="polite"></span
+          ><button id="forward">→</button>
+        </div>
+        <button class="primary" id="download"></button>
+      </div>
+    </dialog>
+    <div id="notice" role="status" hidden></div>
+    <div id="drop" data-t="drop"></div>
+    <script id="core">
+      'use strict';
+      // Portable logic. The tests run this exact script in Node.
+      const Kit = (() => {
+        const str = (x) => (typeof x === 'string' ? x : '');
+        const size = (s) => {
+          let n = 0;
+          for (const c of s) n++;
+          return n;
+        };
+        function normalize(o) {
+          if (!o || typeof o !== 'object') return;
+          const claude = Array.isArray(o.chat_messages);
+          if (!claude && (!o.mapping || typeof o.mapping !== 'object')) return;
+          const nodes = new Map(),
+            parents = new Set();
+          const rows = claude
+            ? o.chat_messages.map((m, i) => [str(m?.uuid) || 'row' + i, m])
+            : Object.entries(o.mapping);
+          const linear = claude && !rows.some(([, m]) => m?.parent_message_uuid);
+          let prior = '',
+            omitted = 0;
+          for (const [id, row] of rows) {
+            if (!row || typeof row !== 'object') continue;
+            if (nodes.has(id)) throw Error('duplicate');
+            const m = claude ? row : row.message;
+            const parentId = linear ? prior : str(claude ? row.parent_message_uuid : row.parent);
+            const parent =
+              claude && parentId === '00000000-0000-0000-0000-000000000000' ? '' : parentId;
+            const raw = claude ? m.sender : m?.author?.role;
+            const role = raw === 'human' ? 'user' : raw;
+            let text = '';
+            if (
+              m &&
+              (role === 'user' || role === 'assistant') &&
+              !m.metadata?.is_visually_hidden_from_conversation &&
+              !m.hidden_in_chat
+            ) {
+              if (claude) {
+                const blocks = Array.isArray(m.content) ? m.content : [];
+                text = blocks
+                  .filter((b) => b?.type === 'text' && !b.hidden_in_chat)
+                  .map((b) => str(b.text))
+                  .join('\n');
+                if (!blocks.length) text = str(m.text) || str(m.content);
+                if (
+                  m.attachments?.length ||
+                  m.files?.length ||
+                  blocks.some((b) => b?.type !== 'text')
+                )
+                  omitted++;
+              } else if (!m.recipient || m.recipient === 'all') {
+                const c = m.content;
+                if (!c?.content_type || ['text', 'multimodal_text'].includes(c.content_type)) {
+                  const parts = Array.isArray(c?.parts) ? c.parts : [];
+                  text = parts.map(str).filter(Boolean).join('\n') || str(c?.text) || str(c);
+                  if (parts.some((v) => typeof v !== 'string') || m.metadata?.attachments?.length)
+                    omitted++;
+                } else omitted++;
+              }
+            }
+            if (!text.trim()) text = '';
+            nodes.set(id, { id, parent, role, text: text.replace(/\r\n?/g, '\n') });
+            if (parent) parents.add(parent);
+            prior = id;
           }
-          if(off!==ul) throw Error('zip');
+          const leaves = [...nodes.keys()].filter((id) => !parents.has(id)).reverse();
+          if (!leaves.length && nodes.size) throw Error('cycle');
+          const active = str(o.current_node) || str(o.current_leaf_message_uuid);
+          if (nodes.has(active)) {
+            const old = leaves.indexOf(active);
+            if (old >= 0) leaves.splice(old, 1);
+            leaves.unshift(active);
+          }
+          const stamp = o.update_time ?? o.updated_at ?? o.create_time ?? o.created_at;
+          const date = new Date(typeof stamp === 'number' ? stamp * 1000 : str(stamp));
+          return {
+            title: str(o.title) || str(o.name) || '—',
+            source: claude ? 'Claude' : 'ChatGPT',
+            nodes,
+            leaves,
+            excluded: new Set(),
+            lastPath: 0,
+            active,
+            omitted,
+            date: Number.isFinite(+date) ? date.toISOString().slice(0, 10) : '',
+          };
         }
-        if(bytes.length!==ul||crc(bytes)!==expected) throw Error('zip');
-        consume(bytes);
+        // Build the branch index lazily, only for the conversation being read.
+        // Walk each edge once. Hidden/tool nodes can connect visible messages,
+        // but only visible messages are ever used in the reply picker.
+        function forkIndex(chat) {
+          const groups = new Map(),
+            seen = new Set();
+          function add(parent, choice) {
+            if (!groups.has(parent)) groups.set(parent, []);
+            groups.get(parent).push(choice);
+          }
+          for (const [index, id] of chat.leaves.entries()) {
+            let node = chat.nodes.get(id),
+              first = null;
+            if (id === chat.active) add(id, { id: null, index, first: null });
+            while (node && !seen.has(node.id)) {
+              seen.add(node.id);
+              if (node.text) first = node;
+              const parent = chat.nodes.get(node.parent);
+              add(parent?.id ?? null, { id: node.id, index, first });
+              node = parent;
+            }
+          }
+          for (const [id, choices] of groups) if (choices.length < 2) groups.delete(id);
+          return groups;
+        }
+        function trace(chat, index) {
+          let node = chat?.nodes.get(chat.leaves[index]);
+          const seen = new Set(),
+            chain = [];
+          while (node) {
+            if (seen.has(node.id)) throw Error('cycle');
+            seen.add(node.id);
+            chain.push(node);
+            if (!node.parent) break;
+            node = chat.nodes.get(node.parent);
+          }
+          const missingParent = chain.length > 0 && !node;
+          chain.reverse();
+          const messages = [],
+            forks = [];
+          if (chat?.leaves.length > 1) chat.forkIndex ??= forkIndex(chat);
+          let parent = null;
+          for (let pos = 0; pos <= chain.length; pos++) {
+            const current = chain[pos];
+            const choices = chat?.forkIndex?.get(parent);
+            if (choices) {
+              const pick = current?.id ?? null;
+              // Returning to a previously visited fork restores the last sub-branch.
+              const selected = choices.find((choice) => choice.id === pick);
+              if (selected) selected.index = index;
+              forks.push({ at: messages.length, pick, choices });
+            }
+            if (!current) break;
+            if (current.text) messages.push(current);
+            parent = current.id;
+          }
+          return { messages, missingParent, forks };
+        }
+        function branch(chat, index) {
+          return trace(chat, index).messages;
+        }
+        // Regenerated answers often share a first sentence. Show a few words
+        // around the first difference, rather than two indistinguishable labels.
+        function captions(choices) {
+          const full = choices.map((c) => (c.first?.text || '').trim().replace(/\s+/g, ' '));
+          const groups = new Map();
+          const short = full.map((text, i) => {
+            const sentence = text.match(/^.{1,110}?[。！？]|^.{1,110}?[.!?](?=\s|$)/u);
+            const lead = sentence?.[0] || Array.from(text.slice(0, 256)).slice(0, 110).join('');
+            if (!groups.has(lead)) groups.set(lead, []);
+            groups.get(lead).push(i);
+            return lead + (lead.length < text.length && !sentence ? '…' : '');
+          });
+          for (const indexes of groups.values()) {
+            if (indexes.length < 2) continue;
+            const prefix = full[indexes[0]];
+            let end = prefix.length;
+            for (const i of indexes.slice(1)) {
+              let pos = 0;
+              while (pos < end && prefix[pos] === full[i][pos]) pos++;
+              end = pos;
+            }
+            let start = end > 55 ? end - 22 : 0;
+            if (start > 0 && /[\uDC00-\uDFFF]/.test(prefix[start])) start--;
+            const seen = new Set();
+            for (const i of indexes) {
+              const excerpt = Array.from(full[i].slice(start, start + 220))
+                .slice(0, 110)
+                .join('');
+              const label =
+                (start ? '…' : '') + excerpt + (start + excerpt.length < full[i].length ? '…' : '');
+              short[i] = seen.has(label) ? i + 1 + ' · ' + label : label;
+              seen.add(label);
+            }
+          }
+          return short;
+        }
+        // IDs are only unique inside a conversation. Shared nodes keep their
+        // exclusions across paths. Select-all only affects the current path.
+        function select(chat, messages, include) {
+          for (const { id } of messages) {
+            if (include) chat.excluded.delete(id);
+            else chat.excluded.add(id);
+          }
+        }
+        function selected(chat, messages) {
+          return messages.filter((m) => !chat.excluded.has(m.id));
+        }
+        function parse(json, stats) {
+          const raw = JSON.parse(json.replace(/^\uFEFF/, ''));
+          const rows = Array.isArray(raw)
+            ? raw
+            : Array.isArray(raw?.conversations)
+              ? raw.conversations
+              : [raw];
+          const chats = rows.map(normalize).filter((c) => c?.leaves.length);
+          if (stats) stats.skippedRows += rows.length - chats.length;
+          return chats;
+        }
+        function matches(chat, query) {
+          const q = query.trim().toLowerCase();
+          if (!q || chat.title.toLowerCase().includes(q)) return true;
+          for (const m of chat.nodes.values()) if (m.text.toLowerCase().includes(q)) return true;
+          return false;
+        }
+        // Search all paths without materializing every root-to-leaf transcript.
+        function matchingPath(chat, query) {
+          const q = query.trim().toLowerCase();
+          if (!q || chat.title.toLowerCase().includes(q)) return 0;
+          const visited = new Set();
+          for (const [index, id] of chat.leaves.entries()) {
+            let m = chat.nodes.get(id);
+            while (m && !visited.has(m.id)) {
+              if (m.text.toLowerCase().includes(q)) return index;
+              visited.add(m.id);
+              m = chat.nodes.get(m.parent);
+            }
+          }
+          return 0;
+        }
+        function mask(messages, terms, stats) {
+          const words = [
+            ...new Set(
+              terms
+                .split(/\r?\n/)
+                .map((s) => s.trim())
+                .filter(Boolean)
+            ),
+          ];
+          if (!words.length) return messages;
+          const escaped = words
+            .sort((a, b) => b.length - a.length)
+            .map((s) => s.replace(/[.*+?^$()|[\]\\]/g, '\\$&'));
+          const pattern = new RegExp(escaped.join('|'), 'gu');
+          const unseen = new Set(words);
+          const result = messages.map((m) => ({
+            ...m,
+            text: m.text.replace(pattern, (match) => {
+              unseen.delete(match);
+              if (stats) stats.replacements++;
+              return '[redacted]';
+            }),
+          }));
+          if (stats) stats.unmatched = unseen.size;
+          return result;
+        }
+        // A character means one Unicode code point. All headings, whitespace and
+        // indentation count. Lines are literal Markdown code so links stay inert.
+        function split(messages, budget) {
+          if (!Number.isInteger(budget) || budget < 256 || budget > 1000000)
+            throw RangeError('budget');
+          const pages = [];
+          let buf = '',
+            left = 0;
+          function start() {
+            if (buf) pages.push(buf);
+            if (pages.length >= 10000) throw Error('limit');
+            buf = '# Transcript · ' + (pages.length + 1) + '\n\n';
+            left = budget - size(buf);
+          }
+          for (const [i, m] of messages.entries()) {
+            const title = '## ' + (i + 1) + ' · ' + (m.role === 'user' ? 'User' : 'Assistant');
+            const text = m.text.replace(/\r\n?/g, '\n');
+            const length =
+              size(text) + 4 * (1 + (text.match(/\n/g) || []).length) + 2 + size(title) + 2;
+            if (!buf || length > left) start();
+            let head = title + '\n\n    ';
+            buf += head;
+            left -= size(head);
+            let lineEnd = 0,
+              wordEnd = 0;
+            for (const c of text) {
+              const add = c === '\n' ? '\n    ' : c,
+                cost = c === '\n' ? 5 : 1;
+              if (left < cost + 2) {
+                // Keep whole lines or words when there is a nearby boundary.
+                // Track string offsets separately from the Unicode character budget.
+                const cut = lineEnd || wordEnd || buf.length,
+                  tail = buf.slice(cut);
+                buf = buf.slice(0, cut);
+                buf += '\n\n';
+                start();
+                head = title + ' (continued)\n\n    ' + tail;
+                buf += head;
+                left -= size(head);
+                lineEnd = wordEnd = 0;
+              }
+              buf += add;
+              left -= cost;
+              if (left <= budget * 0.18) {
+                if (c === '\n') lineEnd = buf.length;
+                else if (/\s|[。！？；，、]/u.test(c)) wordEnd = buf.length;
+              }
+            }
+            buf += '\n\n';
+            left -= 2;
+          }
+          if (buf) pages.push(buf);
+          return pages;
+        }
+        const crcTable = Uint32Array.from({ length: 256 }, (_, x) => {
+          for (let j = 0; j < 8; j++) x = (x >>> 1) ^ (x & 1 ? 0xedb88320 : 0);
+          return x;
+        });
+        function crc(bytes) {
+          let n = -1;
+          for (const b of bytes) n = (n >>> 8) ^ crcTable[(n ^ b) & 255];
+          return (n ^ -1) >>> 0;
+        }
+        // Stored ZIP writer. Output names are generated, never taken from chat titles.
+        function pack(files) {
+          const chunks = [],
+            directory = [],
+            enc = new TextEncoder();
+          let offset = 0,
+            ds = 0;
+          for (const [name, text] of files) {
+            const data = enc.encode(text),
+              n = enc.encode(name);
+            const local = new Uint8Array(30 + n.length),
+              h = new DataView(local.buffer);
+            h.setUint32(0, 0x04034b50, true);
+            h.setUint16(4, 20, true);
+            h.setUint16(6, 2048, true);
+            h.setUint16(12, 33, true);
+            h.setUint32(14, crc(data), true);
+            h.setUint32(18, data.length, true);
+            h.setUint32(22, data.length, true);
+            h.setUint16(26, n.length, true);
+            local.set(n, 30);
+            const central = new Uint8Array(46 + n.length),
+              d = new DataView(central.buffer);
+            d.setUint32(0, 0x02014b50, true);
+            d.setUint16(4, 20, true);
+            central.set(local.subarray(4, 30), 6);
+            d.setUint32(42, offset, true);
+            central.set(n, 46);
+            chunks.push(local, data);
+            directory.push(central);
+            offset += local.length + data.length;
+            ds += central.length;
+          }
+          const end = new DataView(new ArrayBuffer(22));
+          end.setUint32(0, 0x06054b50, true);
+          end.setUint16(8, files.length, true);
+          end.setUint16(10, files.length, true);
+          end.setUint32(12, ds, true);
+          end.setUint32(16, offset, true);
+          return new Blob([...chunks, ...directory, end.buffer], { type: 'application/zip' });
+        }
+        const MAX = 128 * 1024 * 1024;
+        async function read(files, stats = {}) {
+          let remaining = MAX;
+          const result = [],
+            decode = new TextDecoder('utf-8', { fatal: true });
+          Object.assign(stats, { skippedFiles: 0, skippedRows: 0 });
+          function consume(data) {
+            const rows = { skippedRows: 0 },
+              parsed = parse(decode.decode(data), rows);
+            if (!parsed.length) stats.skippedFiles++;
+            else stats.skippedRows += rows.skippedRows;
+            for (const chat of parsed) result.push(chat);
+          }
+          for (const file of files) {
+            if (!/\.zip$/i.test(file.name)) {
+              if (file.size > remaining) throw Error('limit');
+              remaining -= file.size;
+              consume(await file.arrayBuffer());
+              continue;
+            }
+            // Only read the archive directory and conversation entries, never media.
+            const tail = new DataView(
+              await file.slice(Math.max(0, file.size - 65557)).arrayBuffer()
+            );
+            const u = (v, i) => v.getUint32(i, true),
+              s = (v, i) => v.getUint16(i, true);
+            let e = tail.byteLength - 22;
+            while (
+              e >= 0 &&
+              (u(tail, e) !== 0x06054b50 || e + 22 + s(tail, e + 20) !== tail.byteLength)
+            )
+              e--;
+            if (e < 0 || s(tail, e + 4) || s(tail, e + 6) || s(tail, e + 10) === 65535)
+              throw Error('zip');
+            const n = s(tail, e + 10),
+              len = u(tail, e + 12),
+              pos = u(tail, e + 16);
+            if (len > 16 * 1024 * 1024 || pos + len > file.size) throw Error('zip');
+            const cd = new DataView(await file.slice(pos, pos + len).arrayBuffer());
+            let p = 0,
+              found = false;
+            for (let i = 0; i < n; i++) {
+              if (u(cd, p) !== 0x02014b50) throw Error('zip');
+              const name = new TextDecoder().decode(
+                new Uint8Array(cd.buffer, p + 46, s(cd, p + 28))
+              );
+              const method = s(cd, p + 10),
+                expected = u(cd, p + 16),
+                cl = u(cd, p + 20),
+                ul = u(cd, p + 24),
+                at = u(cd, p + 42),
+                flags = s(cd, p + 8);
+              p += 46 + s(cd, p + 28) + s(cd, p + 30) + s(cd, p + 32);
+              if (
+                !/(^|\/)conversations(?:[-_]\d+)?\.json$/i.test(name) ||
+                name.startsWith('__MACOSX/')
+              )
+                continue;
+              found = true;
+              if (ul > remaining || cl > MAX + 1048576) throw Error('limit');
+              if (flags & 1 || ![0, 8].includes(method)) throw Error('zip');
+              remaining -= ul;
+              const hdr = new DataView(await file.slice(at, at + 30).arrayBuffer());
+              if (u(hdr, 0) !== 0x04034b50) throw Error('zip');
+              const start = at + 30 + s(hdr, 26) + s(hdr, 28);
+              if (start + cl > pos) throw Error('zip');
+              const raw = file.slice(start, start + cl);
+              let bytes;
+              if (method === 0) bytes = new Uint8Array(await raw.arrayBuffer());
+              else {
+                const stream = raw.stream().pipeThrough(new DecompressionStream('deflate-raw'));
+                bytes = new Uint8Array(ul);
+                let off = 0;
+                for await (const chunk of stream) {
+                  if (off + chunk.length > ul) throw Error('zip');
+                  bytes.set(chunk, off);
+                  off += chunk.length;
+                }
+                if (off !== ul) throw Error('zip');
+              }
+              if (bytes.length !== ul || crc(bytes) !== expected) throw Error('zip');
+              consume(bytes);
+            }
+            if (!found) stats.skippedFiles++;
+          }
+          if (!result.length) throw Error('missing');
+          return result;
+        }
+        return {
+          normalize,
+          branch,
+          trace,
+          captions,
+          select,
+          selected,
+          parse,
+          matches,
+          matchingPath,
+          mask,
+          size,
+          split,
+          pack,
+          read,
+          crc,
+        };
+      })();
+    </script>
+    <script>
+      'use strict';
+
+      const $ = (id) => document.getElementById(id);
+      const labels = {
+        mask: ['Hide text', '隐藏指定文字'],
+        maskHelp: [
+          'One phrase per line. Exact matches in the export become [redacted]. The original stays visible here.',
+          '每行输入一个词或短语，区分大小写。导出时替换为 [redacted]，阅读区保留原文。',
+        ],
+        privacy: ['Local only', '仅本机处理'],
+        open: ['Open export', '打开导出文件'],
+        demo: ['Sample chats', '示例对话'],
+        chats: ['Your chats', '我的对话'],
+        search: ['Search chats…', '搜索标题或正文…'],
+        drop: ['Drop a ZIP or JSON file here', '松开以导入 ZIP 或 JSON 文件'],
+        clear: ['Clear library', '清空对话'],
+        restore: ['Open sample chats', '打开示例对话'],
+        all: ['Select all', '全选'],
+        transfer: ['Export', '导出'],
+        budget: ['Characters per part', '每段字符上限'],
+        save: ['Download Markdown', '下载 Markdown'],
+        zip: ['Download ZIP', '下载 ZIP 压缩包'],
+        copy: ['Copy text', '复制正文'],
+        copyPart: ['Copy part', '复制本段'],
+        preview: ['Markdown preview', '导出预览'],
+        inspect: ['Preview', '预览'],
+        edit: ['Back to edit', '返回编辑'],
+        close: ['Close', '关闭'],
+        excluded: ['Excluded', '已排除'],
+        resume: ['Return to previous chats', '返回上一批对话'],
+        paused: [
+          'Export paused. Your previous chats are still open.',
+          '上一批对话仍在，已暂停导出。',
+        ],
+        gap: [
+          'An earlier message is missing. This branch may be incomplete.',
+          '缺少上文，此分支可能不完整。',
+        ],
+        noHits: [
+          'No matches. Check the spelling and case.',
+          '没有匹配到要隐藏的文字，请检查拼写和大小写。',
+        ],
+        noMatch: ['No matching chats.', '没有找到匹配的对话。'],
+        empty: ['Open your archive', '打开对话存档'],
+        load: [
+          'Choose a ChatGPT or Claude ZIP, or drop one or more conversation JSON files here. Files stay on this device.',
+          '点击“打开导出文件”，选择 ChatGPT 或 Claude 导出的 ZIP 压缩包，也可以拖入一个或多个对话 JSON 文件。文件仅在本机读取。',
+        ],
+        invalid: [
+          'Cannot read this export. Check the format or choose conversations.json.',
+          '无法读取这份导出文件。请检查格式，或直接打开 conversations.json。',
+        ],
+        missing: [
+          'No supported conversations found. Choose a ChatGPT or Claude export.',
+          '未找到可用对话，请选择 ChatGPT 或 Claude 的导出文件。',
+        ],
+        limit: [
+          'Too much data. Try fewer files or increase the part size.',
+          '超出处理上限。请减少文件数或提高每段字符上限。',
+        ],
+        zipError: [
+          'Cannot open this ZIP. Extract the conversation JSON files locally and open them together.',
+          '无法读取压缩包。请先在本地解压，再一起打开对话 JSON 文件。',
+        ],
+        reading: ['Reading local files…', '正在本地读取…'],
+        copied: ['Copied', '已复制'],
+        manual: ['Copy the selected text manually.', '请手动复制选中的文字。'],
+        user: ['You', '你'],
+        blank: ['No visible text on this path.', '此分支没有可见的正文。'],
+        warn: [
+          'Some content was omitted. Only visible user and assistant text is included.',
+          '有内容被略过。只导出用户和助手的可见文字。',
+        ],
+        none: ['Select a message to export.', '请选择要导出的消息。'],
+        bad: [
+          'Enter a whole number from 256 to 1,000,000.',
+          '请输入 256 到 1,000,000 之间的整数。',
+        ],
+        reply: ['Choose a reply', '选择一条回答'],
+        prompt: ['Choose a question', '选择一个问题'],
+        route: ['Choose a branch', '选择对话分支'],
+        endHere: ['End at this message', '在此结束'],
+        jump: ['Jump to next fork', '跳到下一个分叉处'],
+        more: ['Show more', '加载更多'],
+        prev: ['Previous part', '上一段'],
+        next: ['Next part', '下一段'],
+        error: ['This branch has a broken message chain.', '此分支的消息关系不完整。'],
+        change: ['Replace your current library with sample chats?', '用示例对话替换当前列表吗？'],
+        confirmClear: [
+          'Clear these conversations from this tab? Your files on disk will stay untouched.',
+          '从本页清空对话吗？不会删除磁盘上的文件。',
+        ],
+      };
+      let zh = navigator.language.startsWith('zh');
+      const t = (key) => labels[key][Number(zh)];
+      const local = (en, cn) => (zh ? cn : en);
+      const number = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
+      const element = (tag, content = '', cls = '') => {
+        const el = document.createElement(tag);
+        el.className = cls;
+        el.textContent = content;
+        return el;
+      };
+      function icon(id) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        const use = document.createElementNS(svg.namespaceURI, 'use');
+        use.setAttribute('href', '#' + id);
+        svg.setAttribute('aria-hidden', 'true');
+        svg.append(use);
+        return svg;
       }
-      if(!found) stats.skippedFiles++;
-    }
-    if(!result.length) throw Error('missing');
-    return result;
-  }
-  return {normalize,branch,trace,select,selected,parse,matches,matchingPath,mask,size,split,pack,read,crc};
-})();
-</script>
-<script type="application/json" id="samples">[{"title":"A field guide to tides","update_time":1768560000,"current_node":"c","mapping":{"a":{"parent":null,"message":{"author":{"role":"user"},"content":{"content_type":"text","parts":["Can you give me a beginner-friendly overview of ocean tides? I’m curious about what causes them, what the key terms mean, and how people use this information in everyday life."]}}},"b":{"parent":"a","message":{"author":{"role":"assistant"},"content":{"content_type":"text","parts":["Tides are the regular rise and fall of sea level. The gravitational pull of the Moon and the Sun plays a major part. The shape of a coastline also influences how high the water rises and when.\n\nFour terms to know\n\n• High tide is when the water reaches a local maximum.\n• Low tide is when it reaches a local minimum.\n• Tidal range is the height difference between the two.\n• Spring tides have a larger range and occur around new and full moons.\n\nIf you want to photograph the same rock pool twice, a tide chart can help you pick two days with similar water levels. Start with a chart for the closest suitable station and check the time zone."]}}},"c":{"parent":"b","message":{"author":{"role":"user"},"content":{"content_type":"text","parts":["That helps. What should I look for on a tide chart if I want to sketch the shoreline at low tide?"]}}},"d":{"parent":"b","message":{"author":{"role":"user"},"content":{"content_type":"text","parts":["Could you turn those four definitions into flashcards?"]}}},"e":{"parent":"d","message":{"author":{"role":"assistant"},"content":{"content_type":"text","parts":["1. Local maximum → High tide\n2. Local minimum → Low tide\n3. Height difference → Tidal range\n4. Larger range near new or full moon → Spring tides"]}}}}},{"name":"Designing a reading nook","updated_at":"2026-01-13T10:00:00Z","chat_messages":[{"uuid":"one","sender":"human","text":"I have a 1.6 metre window recess. What can I fit there?"},{"uuid":"two","parent_message_uuid":"one","sender":"assistant","content":[{"type":"text","text":"Try a compact chair, a side table and an adjustable lamp. Mark out the footprints with tape before buying anything."}]}]},{"name":"Weeknight dinners","updated_at":"2026-01-10T09:21:00Z","chat_messages":[{"uuid":"three","sender":"human","text":"What can I cook with chickpeas and a lemon?"},{"uuid":"four","sender":"assistant","text":"Mash chickpeas with lemon zest, juice and olive oil. Spread on toast and finish with parsley."}]}]</script>
-<script>
-'use strict';
-const $ = id => document.getElementById(id);
-const demo=JSON.parse($('samples').textContent);
-const labels={
- mask:['Hide text in export','隐藏导出内容中的指定文字'],
- maskHelp:['One exact phrase per line. Case-sensitive. Check the preview for missed details. Original messages stay visible here.','每行一项，区分大小写。只替换导出内容，原文仍显示在页面上。请核对预览。'],
- privacy:['Local only','仅本地处理'],open:['Open export','打开导出文件'],chats:['Conversations','对话列表'],demo:['Demo','演示'],
- search:['Search conversations…','搜索标题或消息…'],drop:['Drop a ZIP or JSON file','拖入 ZIP 或 JSON 文件'],clear:['Clear conversations','清空对话'],
- restore:['Load demo','载入演示'],branch:['Branch','分支'],all:['Select all','全选'],transfer:['Transfer','迁移对话'],budget:['Characters per part','每段字符上限'],
- units:['Includes Markdown formatting. Counts characters, not tokens.','包含 Markdown 格式字符，按字符计数，不等同于模型 token 数。'],
- save:['Download Markdown','下载 Markdown'],zip:['Download all · ZIP','下载全部 · ZIP'],copy:['Copy part','复制本段'],preview:['Markdown preview','预览 Markdown'],
- inspect:['Review export','检查导出内容'],edit:['Back to edit','返回编辑'],excluded:['Excluded from export','已排除'],
- resume:['Return to previous conversations','返回上一批对话'],paused:['The previous export is paused.','已暂停上一批对话的导出。'],
- gap:['A parent message is missing. This branch may start partway through the conversation.','缺少上文，当前分支可能从对话中途开始。'],
- noHits:['No matching text in the selection. Check the spelling and case.','未匹配到要隐藏的文字，请检查拼写和大小写。'],
- guide:['Review the text for private details before sharing. Paste the parts in order in a new chat. Your files stay in this tab until you clear or close it.','请先查看内容，排除不想分享的信息，再依次粘贴到新对话。文件只在本页处理，清空或关闭即可。'],
- noMatch:['No conversations found.','没有找到匹配的对话。'],empty:['Open a ChatGPT or Claude export','打开 ChatGPT 或 Claude 导出的文件'],
- load:['Choose a ZIP archive or one or more conversation JSON files. The new selection replaces the current library.','可选择 ZIP 压缩包或多个对话 JSON 文件。新文件将替换当前对话列表。'],
- invalid:['Could not read this export. Check its format or open conversations.json directly.','无法读取这份导出文件。请检查格式，或直接打开 conversations.json。'],
- missing:['No supported conversations found. Choose a ChatGPT or Claude export.','未找到支持的对话，请选择 ChatGPT 或 Claude 导出文件。'],
- limit:['Size limit reached. Try fewer JSON files or a larger part budget.','超出处理上限。请减少 JSON 文件数或提高每段字符上限。'],
- zipError:['Unsupported or damaged ZIP. Extract the conversation JSON files locally and open them together.','压缩包受损或格式不支持，请在本地解压后同时选择对话 JSON 文件。'],
- reading:['Reading local files…','正在本地读取…'],done:['Conversation library loaded.','已载入对话。'],copied:['Copied this part.','已复制本段。'],
- manual:['Select and copy the preview text manually.','请手动复制预览框中选中的内容。'],user:['User','用户'],assistant:['Assistant','助手'],
- blank:['No supported message text in this branch.','本分支没有支持的消息文本。'],warn:['Some content was omitted. Only visible user and assistant text is included.','部分内容未导入。只保留可见的用户和助手文本。'],
- none:['Select messages to export.','请先选择要导出的消息。'],bad:['Enter 256 to 1,000,000 whole characters.','请输入 256 到 1,000,000 之间的整数。'],
- current:['Current','当前'],path:['Path','分支'],more:['Show more','加载更多'],prev:['Previous part','上一段'],next:['Next part','下一段'],
- error:['This branch has a broken message chain.','此分支的消息关系不完整。'],change:['Replace the open archive with the demo?','要用演示数据替换当前对话吗？'],
-};
-let zh=navigator.language.startsWith('zh');
-const t=k=>labels[k][+zh];
-let chats=[],active=-1,path=0,thread=[],pages=[],page=0,sample=false,token=0,timeout,delay,show=100;
-let importStatus='',skippedFiles=0,skippedRows=0;
-const element=(tag,content,cls='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=content;return el};
-function notice(s,bad=false,sticky=false) {
-  clearTimeout(timeout);const el=$('notice');el.textContent=s;el.className=bad?'bad':'';el.hidden=!s;
-  if(!sticky)timeout=setTimeout(()=>el.hidden=true,bad?7500:2600);
-}
-function language() {
-  document.documentElement.lang=zh?'zh-CN':'en';$('lang').textContent=zh?'English':'中文';
-  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
-  $('query').placeholder=t('search');
-  for(const [id,key] of Object.entries({query:'search',prev:'prev',next:'next',back:'prev',forward:'next'})) $(id).setAttribute('aria-label',t(key));
-  library();display(false);
-}
-function showImport() {
-  const issue=$('importIssue'),failed=importStatus&&importStatus!=='reading';
-  const notes=[];
-  if(importStatus) notes.push(t(importStatus));
-  if(failed&&chats.length) notes.push(t('paused'));
-  if(!importStatus){
-    if(skippedFiles) notes.push(zh?'跳过 '+skippedFiles+' 个没有可用对话的文件。':'Files with no usable conversations skipped: '+skippedFiles+'.');
-    if(skippedRows) notes.push(zh?'跳过 '+skippedRows+' 条无法识别的对话。':'Unrecognized conversations skipped: '+skippedRows+'.');
-  }
-  issue.hidden=!notes.length;issue.classList.toggle('error',!!failed);
-  $('importText').textContent=notes.join(' ');$('resume').hidden=!failed||!chats.length;
-}
-function library() {
-  showImport();
-  const box=$('library');box.replaceChildren();$('demo').hidden=!sample;$('restore').hidden=sample;$('clear').disabled=!chats.length&&!importStatus;
-  let total=0;
-  for(const [i,c] of chats.entries()) {
-    if(!Kit.matches(c,$('query').value)) continue;
-    if(++total>show) break;
-    const btn=element('button','','chat');btn.setAttribute('aria-pressed',String(active===i));btn.title=c.title;
-    btn.append(element('strong',c.title),element('small',[c.source,c.date].filter(Boolean).join(' · ')));
-    btn.onclick=()=>{
-      const q=$('query').value.trim().toLowerCase();
-      const target=(!q||c.title.toLowerCase().includes(q))?c.lastPath:Kit.matchingPath(c,q),reset=active!==i||path!==target;
-      active=i;path=target;library();display(reset);document.querySelector('article').scrollTop=0;
-    };
-    box.append(btn);
-  }
-  if(!total && chats.length)box.append(element('p',t('noMatch'),'note'));
-  if(total>show){const more=element('button',t('more'),'link');more.id='more';more.onclick=()=>{show+=100;library()};box.append(more)}
-}
-function display(reset) {
-  const c=chats[active],box=$('messages'),pick=$('branch');box.replaceChildren();pick.replaceChildren();box.scrollTop=0;
-  $('title').textContent=c?c.title:t('empty');$('controls').hidden=!c;$('warn').hidden=true;
-  if(c){
-    for(const [i,id] of c.leaves.entries()) {
-      const text=c.nodes.get(id).text.slice(0,42).replace(/\s+/g,' ');
-      const tag=c.active===id?t('current'):t('path')+' '+(i+1);
-      pick.add(new Option(tag+(text?' · '+text:''),i));
-    }
-    pick.value=String(path);
-    c.lastPath=path;
-  }
-  const warnings=[];
-  try {
-    const result=Kit.trace(c,path);thread=result.messages;
-    if(result.missingParent) warnings.push(t('gap'));
-  }catch{thread=[];warnings.push(t('error'))}
-  if(c?.omitted) warnings.push(t('warn'));
-  $('warn').hidden=!warnings.length;$('warn').textContent=warnings.join(' ');
-  if(!thread.length)box.append(element('p',t(c?'blank':'load'),'note'));
-  for(const m of thread) {
-    const row=element('div','','msg'),check=document.createElement('input');
-    const label=element('label','');check.type='checkbox';check.checked=!c.excluded.has(m.id);
-    check.setAttribute('aria-label',t(m.role)+' · '+m.text.slice(0,50));
-    check.onchange=()=>{Kit.select(c,[m],check.checked);update()};
-    label.append(element('strong',t(m.role)),element('small',t('excluded')));label.onclick=()=>check.click();
-    const p=element('p',m.text);p.dir='auto';row.append(check,label,p);box.append(row);
-  }
-  update(reset);
-}
-function update(reset=true) {
-  const selected=Kit.selected(chats[active],thread),count=selected.length,excluded=thread.length-count;
-  $('all').disabled=!thread.length;
-  $('all').checked=!!thread.length&&!excluded;
-  $('all').indeterminate=count>0&&excluded>0;
-  const budget=$('budget').valueAsNumber;
-  const stats={replacements:0},terms=$('terms').value,notes=[];
-  let reason=importStatus?t(importStatus):t('none');
-  try{pages=importStatus?[]:Kit.split(Kit.mask(selected,terms,stats),budget)}
-  catch(e){pages=[];reason=t(e.message==='budget'?'bad':'limit')}
-  if(reset||page>=pages.length) page=0;
-  const n=pages.length;
-  $('count').textContent=n?(zh?count+' 条消息 · '+n+' 段':count+' message'+(count===1?'':'s')+' · '+n+' part'+(n===1?'':'s')):reason;
-  if(excluded) notes.push(zh?'已排除 '+excluded+' 条消息':excluded+' excluded');
-  if(stats.replacements) notes.push(zh?'已隐藏 '+stats.replacements+' 处文字':stats.replacements+' redacted');
-  const noHits=n&&terms.trim()&&!stats.replacements;
-  if(noHits) notes.push(t('noHits'));
-  $('audit').hidden=!!importStatus||!notes.length;$('audit').classList.toggle('attention',!!noHits);
-  $('audit').textContent=notes.join(' · ');
-  $('reviewStatus').textContent=[$('warn').textContent,$('audit').textContent].filter(Boolean).join(' ');
-  $('save').textContent=$('download').textContent=t(n>1?'zip':'save');
-  $('copy').disabled=$('save').disabled=$('inspect').disabled=$('download').disabled=!n;
-  $('pager').hidden=!n;turn();
-}
-function turn() {
-  const text=pages[page]||'',n=Kit.size(text);
-  $('reviewText').textContent=$('review').open?text:'';
-  $('reviewText').scrollTop=0;
-  $('position').textContent=(page+1)+' / '+pages.length;
-  $('pageLabel').textContent=(page+1)+' / '+pages.length+' · '+n+(zh?' 字符':' chars');
-  $('back').disabled=$('prev').disabled=!page;$('forward').disabled=$('next').disabled=page>=pages.length-1;
-  $('bar').style.width=(n?n/$('budget').valueAsNumber*100:0)+'%';
-}
-function replace(items,isDemo=false,stats={}){
-  ++token;chats=items;active=items.length?0:-1;path=0;sample=isDemo;show=100;
-  importStatus='';skippedFiles=stats.skippedFiles||0;skippedRows=stats.skippedRows||0;
-  $('file').value='';$('query').value='';$('terms').value='';$('redactions').open=false;$('review').close();notice('');
-  library();display(true);
-}
-async function openFiles(list) {
-  const files=[...list];if(!files.length)return;
-  const id=++token,stats={};$('review').close();notice('');
-  importStatus='reading';showImport();update();
-  try{
-    const data=await Kit.read(files,stats);
-    if(id!==token)return;
-    replace(data,false,stats);
-    if(!skippedFiles&&!skippedRows)notice(t('done'));
-  }catch(e){
-    if(id!==token)return;
-    importStatus=({limit:'limit',missing:'missing',zip:'zipError'})[e.message]||'invalid';
-    showImport();update();
-  }
-}
-$('resume').onclick=()=>{importStatus='';showImport();update()};
-$('open').onclick=$('drop').onclick=()=>$('file').click();
-$('file').onchange=e=>{openFiles(e.target.files);e.target.value=''};
-document.addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drag')});
-document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drag')});
-document.addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drag');openFiles(e.dataTransfer.files)});
-$('clear').onclick=()=>replace([]);
-$('restore').onclick=()=>{if(!chats.length||confirm(t('change')))replace(demo.map(Kit.normalize),true)};
-$('query').oninput=()=>{clearTimeout(delay);delay=setTimeout(()=>{show=100;library()},110)};
-$('lang').onclick=()=>{zh=!zh;language()};
-$('branch').onchange=e=>{path=Number(e.target.value);display(true)};
-$('all').onchange=()=>{Kit.select(chats[active],thread,$('all').checked);display(true)};
-$('budget').oninput=()=>update();
-$('terms').oninput=()=>update();
-$('prev').onclick=$('back').onclick=()=>{if(page>0){page--;turn()}};
-$('next').onclick=$('forward').onclick=()=>{if(page<pages.length-1){page++;turn()}};
-function review(){
-  if(!pages.length)return;
-  $('review').showModal();turn();
-}
-$('inspect').onclick=review;
-$('closeReview').onclick=()=>$('review').close();
-$('review').onclose=()=>{if(!$('review').open)$('reviewText').textContent=''};
-$('copy').onclick=async()=>{
-  if(!pages.length)return;
-  const text=pages[page];
-  try{await navigator.clipboard.writeText(text);notice(t('copied'))}
-  catch{
-    if(text!==pages[page])return;
-    review();$('reviewText').focus();getSelection().selectAllChildren($('reviewText'));
-    $('reviewStatus').textContent=t('manual');
-  }
-};
-$('save').onclick=$('download').onclick=()=>{
-  if(!pages.length)return;
-  const zip=pages.length>1,blob=zip?Kit.pack(pages.map((p,i)=>['part-'+String(i+1).padStart(5,'0')+'.md',p])):new Blob(pages,{type:'text/markdown;charset=utf-8'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='chatbranchkit.'+(zip?'zip':'md');
-  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
-};
-replace(demo.map(Kit.normalize),true);language();
-</script>
-</body></html>
+      function samples() {
+        const row = (parent, role, text) => ({
+          parent,
+          message: { author: { role }, content: { parts: [text] } },
+        });
+        const library = [
+          {
+            title: local('The family photo archive', '四盒老照片，该怎么整理？'),
+            update_time: '2025-10-18',
+            current_node: 'end',
+            mapping: {
+              root: row(
+                null,
+                'user',
+                local(
+                  'I have four shoeboxes of family photos, from the 1940s to the 1990s. What should I put on the back of each scan?',
+                  '家里翻出四个鞋盒的老照片，最早的拍于上世纪四十年代，最晚的九十年代。扫描时，背面的字该怎么留？'
+                )
+              ),
+              keep: row(
+                'root',
+                'assistant',
+                local(
+                  'Keep the original scribbles, even the wrong ones. Save the front and back as a pair. Put your own notes in a separate field so a future reader can tell them apart.',
+                  '背面的字照原样留着，写错的也别改。正反面各扫一次，取同一个编号。自己的考证另存一份，以后翻看的人就知道哪些是原话。'
+                ) +
+                  '\n\n    1948-07-04_pic01_front.jpg\n    1948-07-04_pic01_back.jpg\n    1948-07-04_pic01_notes.txt'
+              ),
+              note: row(
+                'keep',
+                'user',
+                local('My aunt’s phone number is in the notes.', '姨妈的手机号也写在背面了。')
+              ),
+              advice: row(
+                'note',
+                'assistant',
+                local(
+                  'Keep that scan in your private folder. Make a separate sharing copy with the number covered, then check that copy before sending it.',
+                  '把这张原图留在私人文件夹。另存一张副本，遮住号码，再打开副本检查一遍。发给亲戚时只发副本。'
+                )
+              ),
+              end: row(
+                'advice',
+                'user',
+                local(
+                  'I’ll keep a separate folder for the family slideshow.',
+                  '那我给家庭放映的版本单独建个文件夹。'
+                )
+              ),
+              list: row(
+                'root',
+                'assistant',
+                local(
+                  'Start with a date, a place, and a list of people. Make an inventory with one row per photograph. Give each photo an ID, then use the same ID on both scans.',
+                  '先记日期、地点和照片里的人。做一本台账，每张照片一行。给每张照片编个号，正反面扫描件沿用同一个编号。'
+                )
+              ),
+              ask: row(
+                'list',
+                'user',
+                local('What if I only know the decade?', '如果只知道大概是哪十年呢？')
+              ),
+              answer: row(
+                'ask',
+                'assistant',
+                local(
+                  'Write “1950s” and record who estimated the date. Leave the exact date blank.',
+                  '就写“五十年代”，再记下是谁推测的，精确日期留空。'
+                )
+              ),
+            },
+          },
+          {
+            name: local('Balcony herb garden', '阳台上的香草'),
+            updated_at: '2025-09-27',
+            chat_messages: [
+              {
+                sender: 'human',
+                text: local(
+                  'My balcony gets morning sun. Can I keep mint and basil in the same pot?',
+                  '阳台只有上午晒得到太阳，薄荷和罗勒能种一个盆吗？'
+                ),
+              },
+              {
+                sender: 'assistant',
+                text: local(
+                  'Give the mint its own pot. Its runners will take over the shared space. Put the basil in the brightest spot.',
+                  '让薄荷自己住一盆吧。它会沿着盆土横着长，很快就挤掉罗勒。把日照最好的位置留给罗勒。'
+                ),
+              },
+            ],
+          },
+          {
+            title: local('Overnight train packing list', '夜班火车随身清单'),
+            create_time: '2025-09-12',
+            mapping: {
+              a: row(
+                null,
+                'user',
+                local(
+                  'I have the top bunk. What should I keep within reach?',
+                  '我买到了上铺，睡前要把哪些东西拿上去？'
+                )
+              ),
+              b: row(
+                'a',
+                'assistant',
+                local(
+                  'Pack a small zip pouch with your ticket, phone, earplugs and a charging cable. Keep water in a bottle with a screw cap.',
+                  '把车票、手机、耳塞和充电线收进拉链袋，水用能拧紧盖子的杯子装。'
+                )
+              ),
+            },
+          },
+        ].map(Kit.normalize);
+        library[0].excluded.add('note');
+        return library;
+      }
+
+      let chats = [],
+        active = -1,
+        path = 0,
+        thread = [],
+        pages = [],
+        page = 0,
+        sample = false,
+        token = 0,
+        timeout,
+        delay,
+        show = 100;
+      let importStatus = '',
+        skippedFiles = 0,
+        skippedRows = 0;
+      const small = matchMedia('(max-width:920px)');
+
+      function notice(text) {
+        clearTimeout(timeout);
+        $('notice').textContent = text;
+        $('notice').hidden = !text;
+        if (text) timeout = setTimeout(() => ($('notice').hidden = true), 2500);
+      }
+      function openDrawer(panel) {
+        if (!small.matches) return;
+        const drawer = $('drawer');
+        drawer.append($(panel));
+        drawer.setAttribute('aria-label', t(panel === 'rail' ? 'chats' : 'transfer'));
+        drawer.showModal();
+      }
+      function closeDrawer() {
+        if (!$('drawer').open) return;
+        if ($('drawer').contains($('rail'))) $('reader').before($('rail'));
+        if ($('drawer').contains($('transfer'))) $('reader').after($('transfer'));
+        $('drawer').close();
+      }
+      function language() {
+        document.documentElement.lang = zh ? 'zh-CN' : 'en';
+        $('lang').textContent = local('中文', 'English');
+        document.querySelectorAll('[data-t]').forEach((el) => (el.textContent = t(el.dataset.t)));
+        $('query').placeholder = t('search');
+        $('jump').title = t('jump');
+        for (const [id, key] of Object.entries({
+          query: 'search',
+          prev: 'prev',
+          next: 'next',
+          back: 'prev',
+          forward: 'next',
+          shut: 'close',
+          library: 'chats',
+        })) {
+          $(id).setAttribute('aria-label', t(key));
+        }
+        if (sample) {
+          chats = samples().map((chat, i) =>
+            Object.assign(chat, { excluded: chats[i].excluded, lastPath: chats[i].lastPath })
+          );
+        }
+        library();
+        display(false);
+      }
+      function dateText(c) {
+        if (!c.date) return '';
+        return new Date(c.date).toLocaleDateString(local('en-US', 'zh-CN'), {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+          timeZone: 'UTC',
+        });
+      }
+      function showImport() {
+        const issue = $('importIssue'),
+          failed = importStatus && importStatus !== 'reading';
+        const notes = [];
+        if (importStatus) notes.push(t(importStatus));
+        if (failed && chats.length) notes.push(t('paused'));
+        if (!importStatus) {
+          if (skippedFiles)
+            notes.push(
+              zh
+                ? '跳过 ' + skippedFiles + ' 个没有可用对话的文件。'
+                : 'Files with no usable conversations skipped: ' + skippedFiles + '.'
+            );
+          if (skippedRows)
+            notes.push(
+              zh
+                ? '跳过 ' + skippedRows + ' 条无法识别的对话。'
+                : 'Unrecognized conversations skipped: ' + skippedRows + '.'
+            );
+        }
+        issue.hidden = !notes.length;
+        $('importText').textContent = notes.join(' ');
+        $('resume').hidden = !failed || !chats.length;
+      }
+      function choose(i) {
+        const chat = chats[i],
+          q = $('query').value.trim().toLowerCase();
+        const target =
+          !q || chat.title.toLowerCase().includes(q) ? chat.lastPath : Kit.matchingPath(chat, q);
+        const reset = active !== i || path !== target;
+        active = i;
+        path = target;
+        closeDrawer();
+        library();
+        display(reset);
+        const hit = $('messages').querySelector('mark');
+        if (hit) hit.scrollIntoView({ block: 'center' });
+        else $('reader').scrollTop = 0;
+      }
+      function library() {
+        showImport();
+        $('collection').textContent = t(sample ? 'demo' : 'chats');
+        $('restore').hidden = sample;
+        $('clear').hidden = !chats.length && !importStatus;
+        const box = $('library'),
+          offset = box.scrollTop;
+        box.replaceChildren();
+        let total = 0;
+        for (const [i, c] of chats.entries()) {
+          if (!Kit.matches(c, $('query').value)) continue;
+          if (++total > show) break;
+          const btn = element('button', '', 'chat');
+          btn.setAttribute('aria-pressed', String(active === i));
+          btn.title = c.title;
+          const name = element('strong', c.title);
+          name.dir = 'auto';
+          btn.append(name, element('small', [c.source, dateText(c)].filter(Boolean).join(' · ')));
+          btn.onclick = () => choose(i);
+          box.append(btn);
+        }
+        if (!total && chats.length) box.append(element('p', t('noMatch'), 'note'));
+        if (total > show) {
+          const more = element('button', t('more'), 'link');
+          more.id = 'more';
+          more.onclick = () => {
+            show += 100;
+            library();
+          };
+          box.append(more);
+        }
+        box.scrollTop = offset;
+      }
+
+      function forkPicker(fork, index) {
+        const block = element('div', '', 'fork');
+        block.setAttribute('role', 'group');
+        const role = fork.choices[0].first?.role;
+        const sameRole = role && fork.choices.every((c) => c.first?.role === role);
+        const label = t(sameRole ? (role === 'user' ? 'prompt' : 'reply') : 'route');
+        block.setAttribute('aria-label', label);
+        block.append(element('p', label));
+        const snippets = Kit.captions(fork.choices);
+        for (const [i, choice] of fork.choices.entries()) {
+          const row = element('div', '', 'option'),
+            btn = element('button');
+          const selected = choice.id === fork.pick;
+          btn.setAttribute('aria-pressed', String(selected));
+          const caption = element(
+            'span',
+            choice.first ? snippets[i] : t(choice.id === null ? 'endHere' : 'blank')
+          );
+          caption.dir = 'auto';
+          btn.append(caption);
+          if (selected) btn.append(icon('tick'));
+          btn.onclick = () => {
+            if (selected) return;
+            const y = block.getBoundingClientRect().top;
+            path = choice.index;
+            display(true);
+            const next = $('messages').querySelectorAll('.fork')[index];
+            if (next) {
+              $('reader').scrollTop += next.getBoundingClientRect().top - y;
+              next.querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+            }
+          };
+          row.append(btn);
+          block.append(row);
+        }
+        return block;
+      }
+      function messageText(el, text, query) {
+        if (!query || !text.toLowerCase().includes(query)) {
+          el.append(text);
+          return;
+        }
+        // A literal match only. Quoted snippets cannot inject markup.
+        const escape = query.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
+        const match = new RegExp(escape, 'iu').exec(text);
+        if (!match) {
+          el.append(text);
+          return;
+        }
+        el.append(
+          text.slice(0, match.index),
+          element('mark', match[0]),
+          text.slice(match.index + match[0].length)
+        );
+      }
+      function messageRow(c, m, i, query) {
+        const row = element('section', '', 'msg'),
+          check = document.createElement('input');
+        const speaker = m.role === 'user' ? t('user') : c.source;
+        check.id = 'check-' + i;
+        check.type = 'checkbox';
+        check.checked = !c.excluded.has(m.id);
+        check.setAttribute('aria-label', speaker + ' · ' + m.text.slice(0, 70));
+        check.onchange = () => {
+          Kit.select(c, [m], check.checked);
+          update();
+        };
+        const label = element('label');
+        label.htmlFor = check.id;
+        label.append(element('strong', speaker), element('small', t('excluded')));
+        const body = element('div', '', 'body');
+        body.dir = 'auto';
+        const paragraphs = m.text.split('\n\n');
+        for (const [j, paragraph] of paragraphs.entries()) {
+          const code =
+            paragraph.startsWith('    ') &&
+            paragraph.split('\n').every((line) => line.startsWith('    '));
+          if (code) {
+            const block = element('code');
+            messageText(block, paragraph.replace(/^    /gm, ''), query);
+            body.append(block);
+          } else {
+            if (j) body.append('\n\n');
+            messageText(body, paragraph, query);
+          }
+        }
+        row.append(check, label, body);
+        return row;
+      }
+      function display(reset) {
+        const c = chats[active],
+          box = $('messages');
+        box.replaceChildren();
+        $('title').textContent = c?.title || t('empty');
+        $('meta').hidden = $('byline').hidden = !c;
+        $('source').textContent = c?.source || '';
+        $('date').textContent = c ? dateText(c) : '';
+        $('slash').hidden = !c?.date;
+        if (c) c.lastPath = path;
+        const warnings = [];
+        let forks = [];
+        try {
+          const result = Kit.trace(c, path);
+          thread = result.messages;
+          forks = result.forks;
+          if (result.missingParent) warnings.push(t('gap'));
+        } catch {
+          thread = [];
+          warnings.push(t('error'));
+        }
+        if (c?.omitted) warnings.push(t('warn'));
+        $('warn').hidden = !warnings.length;
+        $('warn').textContent = warnings.join(' ');
+        $('length').textContent = local(
+          number(thread.length, 'message'),
+          thread.length + ' 条消息'
+        );
+        $('jump').hidden = !forks.length;
+        $('jump').textContent =
+          c && forks.length
+            ? local(c.leaves.length + ' branches', c.leaves.length + ' 个分支')
+            : '';
+        if (!thread.length && !forks.length)
+          box.append(element('p', t(c ? 'blank' : 'load'), 'note'));
+        const query = $('query').value.trim().toLowerCase().slice(0, 500);
+        let next = 0;
+        for (let i = 0; i <= thread.length; i++) {
+          while (forks[next]?.at === i) {
+            box.append(forkPicker(forks[next], next));
+            next++;
+          }
+          if (i < thread.length) box.append(messageRow(c, thread[i], i, query));
+        }
+        update(reset);
+      }
+      function showSelection(count) {
+        const meter = $('meter');
+        meter.replaceChildren();
+        meter.hidden = !thread.length;
+        meter.classList.toggle('segmented', thread.length <= 24);
+        if (thread.length <= 24) {
+          for (const m of thread)
+            meter.append(element('i', '', chats[active].excluded.has(m.id) ? 'off' : ''));
+        } else {
+          const progress = element('i');
+          progress.style.width = (count / thread.length) * 100 + '%';
+          meter.append(progress);
+        }
+      }
+      function update(reset = true) {
+        const selected = Kit.selected(chats[active], thread),
+          count = selected.length,
+          excluded = thread.length - count;
+        $('all').disabled = !thread.length;
+        $('all').checked = !!thread.length && !excluded;
+        $('all').indeterminate = count > 0 && excluded > 0;
+        const budget = $('budget').valueAsNumber;
+        const stats = { replacements: 0 },
+          terms = $('terms').value,
+          notes = [];
+        let reason = importStatus ? t(importStatus) : t('none');
+        try {
+          pages = importStatus ? [] : Kit.split(Kit.mask(selected, terms, stats), budget);
+        } catch (e) {
+          pages = [];
+          reason = t(e.message === 'budget' ? 'bad' : 'limit');
+        }
+        if (reset || page >= pages.length) page = 0;
+        const n = pages.length;
+        showSelection(count);
+        $('count').textContent = n
+          ? local(
+              count + ' of ' + number(thread.length, 'message'),
+              '已选 ' + count + ' / ' + thread.length + ' 条消息'
+            )
+          : reason;
+        if (excluded) notes.push(local(excluded + ' excluded', '已排除 ' + excluded + ' 条'));
+        if (stats.replacements)
+          notes.push(
+            local(stats.replacements + ' redacted', '已隐藏 ' + stats.replacements + ' 处')
+          );
+        const noHits = !!(n && stats.unmatched);
+        if (noHits)
+          notes.push(
+            !stats.replacements
+              ? t('noHits')
+              : local(
+                  number(stats.unmatched, 'phrase') + ' unmatched',
+                  '另有 ' + stats.unmatched + ' 项未匹配'
+                )
+          );
+        $('audit').hidden = !!importStatus || !notes.length;
+        $('audit').classList.toggle('attention', !!noHits);
+        $('audit').textContent = notes.join(' · ');
+        $('reviewStatus').textContent = [$('warn').textContent, $('audit').textContent]
+          .filter(Boolean)
+          .join(' ');
+        $('save').querySelector('span').textContent = $('download').textContent = t(
+          n > 1 ? 'zip' : 'save'
+        );
+        $('copy').querySelector('span').textContent = t(n > 1 ? 'copyPart' : 'copy');
+        $('copy').disabled =
+          $('save').disabled =
+          $('inspect').disabled =
+          $('download').disabled =
+            !n;
+        $('pager').hidden = !n;
+        turn();
+      }
+      function turn() {
+        const text = pages[page] || '',
+          n = Kit.size(text);
+        $('reviewText').textContent = $('review').open ? text : '';
+        $('reviewText').scrollTop = 0;
+        $('position').textContent = page + 1 + ' / ' + pages.length;
+        const single = pages.length === 1;
+        const part = single ? local('1 part', '1 段') : $('position').textContent;
+        $('pageLabel').textContent = part + '　·　' + local(number(n, 'character'), n + ' 字符');
+        $('prev').hidden = $('next').hidden = $('back').hidden = $('forward').hidden = single;
+        $('back').disabled = $('prev').disabled = !page;
+        $('forward').disabled = $('next').disabled = page >= pages.length - 1;
+      }
+      function replace(items, isDemo = false, stats = {}) {
+        ++token;
+        chats = items;
+        active = items.length ? 0 : -1;
+        path = 0;
+        sample = isDemo;
+        show = 100;
+        importStatus = '';
+        skippedFiles = stats.skippedFiles || 0;
+        skippedRows = stats.skippedRows || 0;
+        $('file').value = '';
+        $('query').value = '';
+        $('terms').value = '';
+        $('redactions').open = false;
+        $('review').close();
+        closeDrawer();
+        notice('');
+        library();
+        display(true);
+        for (const id of ['reader', 'library', 'transfer']) $(id).scrollTop = 0;
+      }
+      async function openFiles(list) {
+        const files = [...list];
+        if (!files.length) return;
+        const id = ++token,
+          stats = {};
+        $('review').close();
+        notice('');
+        importStatus = 'reading';
+        showImport();
+        update();
+        try {
+          const data = await Kit.read(files, stats);
+          if (id !== token) return;
+          replace(data, false, stats);
+          if (skippedFiles || skippedRows) openDrawer('rail');
+        } catch (e) {
+          if (id !== token) return;
+          importStatus =
+            { limit: 'limit', missing: 'missing', zip: 'zipError' }[e.message] || 'invalid';
+          showImport();
+          update();
+          if (!$('drawer').open) openDrawer('rail');
+        }
+      }
+      $('resume').onclick = () => {
+        importStatus = '';
+        showImport();
+        update();
+        closeDrawer();
+      };
+      $('open').onclick = () => $('file').click();
+      $('file').onchange = (e) => {
+        openFiles(e.target.files);
+        e.target.value = '';
+      };
+      document.addEventListener('dragover', (e) => {
+        if (!e.dataTransfer.types.includes('Files')) return;
+        e.preventDefault();
+        document.body.classList.add('drag');
+      });
+      document.addEventListener('dragleave', (e) => {
+        if (!e.relatedTarget) document.body.classList.remove('drag');
+      });
+      document.addEventListener('drop', (e) => {
+        e.preventDefault();
+        document.body.classList.remove('drag');
+        openFiles(e.dataTransfer.files);
+      });
+      $('clear').onclick = () => {
+        if (sample || !chats.length || confirm(t('confirmClear'))) replace([]);
+      };
+      $('restore').onclick = () => {
+        if (!chats.length || confirm(t('change'))) replace(samples(), true);
+      };
+      $('query').oninput = () => {
+        clearTimeout(delay);
+        delay = setTimeout(() => {
+          show = 100;
+          library();
+          $('library').scrollTop = 0;
+        }, 110);
+      };
+      $('query').onkeydown = (e) => {
+        if (e.key === 'Enter') {
+          clearTimeout(delay);
+          library();
+          $('library').querySelector('button.chat')?.click();
+        }
+      };
+      $('lang').onclick = () => {
+        zh = !zh;
+        language();
+      };
+      $('all').onchange = () => {
+        Kit.select(chats[active], thread, $('all').checked);
+        for (const box of document.querySelectorAll('.msg input')) box.checked = $('all').checked;
+        update();
+      };
+      $('jump').onclick = () => {
+        const points = Array.from(document.querySelectorAll('.fork'));
+        const top = $('reader').getBoundingClientRect().top;
+        const target = points.find((f) => f.getBoundingClientRect().top > top + 30) || points[0];
+        if (target) {
+          target.scrollIntoView({ block: 'start' });
+          target.querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+        }
+      };
+      $('budget').oninput = $('terms').oninput = () => update();
+      $('prev').onclick = $('back').onclick = () => {
+        if (page > 0) {
+          page--;
+          turn();
+        }
+      };
+      $('next').onclick = $('forward').onclick = () => {
+        if (page < pages.length - 1) {
+          page++;
+          turn();
+        }
+      };
+      function review() {
+        if (!pages.length) return;
+        $('reviewStatus').textContent = [$('warn').textContent, $('audit').textContent]
+          .filter(Boolean)
+          .join(' ');
+        $('review').showModal();
+        turn();
+      }
+      $('inspect').onclick = review;
+      $('closeReview').onclick = () => $('review').close();
+      $('review').onclose = () => {
+        if (!$('review').open) $('reviewText').textContent = '';
+      };
+      $('copy').onclick = async () => {
+        if (!pages.length) return;
+        const text = pages[page];
+        try {
+          await navigator.clipboard.writeText(text);
+          closeDrawer();
+          notice(t('copied'));
+        } catch {
+          if (text !== pages[page]) return;
+          review();
+          $('reviewText').focus();
+          getSelection().selectAllChildren($('reviewText'));
+          $('reviewStatus').textContent = t('manual');
+        }
+      };
+      $('save').onclick = $('download').onclick = () => {
+        if (!pages.length) return;
+        const zip = pages.length > 1;
+        const blob = zip
+          ? Kit.pack(pages.map((p, i) => ['part-' + String(i + 1).padStart(5, '0') + '.md', p]))
+          : new Blob(pages, { type: 'text/markdown;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'chatbranchkit.' + (zip ? 'zip' : 'md');
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+      };
+      $('openLibrary').onclick = () => openDrawer('rail');
+      $('openSettings').onclick = () => openDrawer('transfer');
+      $('shut').onclick = closeDrawer;
+      $('drawer').oncancel = (e) => {
+        e.preventDefault();
+        closeDrawer();
+      };
+      $('drawer').onclick = (e) => {
+        if (e.target === $('drawer')) closeDrawer();
+      };
+      small.addEventListener('change', closeDrawer);
+      document.addEventListener('keydown', (e) => {
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        if ($('review').open) {
+          if (e.key === 'ArrowRight') $('forward').click();
+          if (e.key === 'ArrowLeft') $('back').click();
+          return;
+        }
+        if (e.key === '/' && !e.target.matches('input,textarea')) {
+          e.preventDefault();
+          closeDrawer();
+          openDrawer('rail');
+          $('query').focus();
+          $('query').select();
+        }
+      });
+      replace(samples(), true);
+      language();
+    </script>
+  </body>
+</html>
