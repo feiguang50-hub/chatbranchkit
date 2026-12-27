@@ -8,7 +8,14 @@
     />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
-    <link rel="icon" href="data:," />
+    <meta
+      name="description"
+      content="Select a path through a ChatGPT or Claude export, omit private messages and save the conversation as Markdown. All processing stays in your browser."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%23b93d17'/%3E%3Cg stroke='%23fffdf9' stroke-width='2.5' fill='none'%3E%3Cpath d='M10 24V13m0 5h6c6 0 10-3 10-7'/%3E%3Ccircle cx='10' cy='27' r='3.5'/%3E%3Ccircle cx='10' cy='9' r='3.5'/%3E%3Ccircle cx='26' cy='8' r='3.5'/%3E%3C/g%3E%3C/svg%3E"
+    />
     <title>ChatBranchKit · Offline conversation transfer</title>
     <style>
       :root {
@@ -338,6 +345,18 @@
         overflow-wrap: anywhere;
         letter-spacing: -0.015em;
       }
+      .chat .excerpt {
+        display: -webkit-box;
+        margin-top: 0.35em;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        overflow-wrap: anywhere;
+        white-space: normal;
+        color: #524e48;
+        font-size: 0.94em;
+        line-height: 1.35;
+      }
       .chat small {
         display: block;
         color: #524e48;
@@ -369,6 +388,24 @@
         color: #4a4842;
         font-size: 0.94em;
         align-items: center;
+      }
+      #webTools {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 4px 12px;
+        margin: 0 0.2em 0.85em;
+        font-size: 0.9em;
+      }
+      #webTools a {
+        color: var(--accent);
+        text-decoration: none;
+        padding: 0.35em 0;
+        text-underline-offset: 0.2em;
+      }
+      #webTools a:hover,
+      #webTools a:focus-visible {
+        text-decoration: underline;
       }
       #lang {
         color: var(--ink);
@@ -1107,6 +1144,15 @@
           <svg><use href="#trash" /></svg><span data-t="clear"></span>
         </button>
         <button class="link" id="restore" data-t="restore"></button>
+        <div id="webTools" hidden>
+          <a href="./index.html" download="ChatBranchKit.html" data-t="offline"></a>
+          <a
+            href="https://github.com/feiguang50-hub/chatbranchkit"
+            target="_blank"
+            rel="noopener noreferrer"
+            >GitHub</a
+          >
+        </div>
         <footer>
           <span
             ><svg><use href="#lock" /></svg><span data-t="privacy"></span></span
@@ -1139,13 +1185,7 @@
             ><svg class="chevron"><use href="#down" /></svg>
           </summary>
           <label for="terms" class="note" data-t="maskHelp"></label>
-          <textarea
-            id="terms"
-            rows="3"
-            maxlength="1800"
-            spellcheck="false"
-            autocomplete="off"
-          ></textarea>
+          <textarea id="terms" rows="3" spellcheck="false" autocomplete="off"></textarea>
         </details>
         <section class="limit">
           <label for="budget" data-t="budget"></label>
@@ -1399,11 +1439,33 @@
           if (stats) stats.skippedRows += rows.length - chats.length;
           return chats;
         }
-        function matches(chat, query) {
+        function excerpt(chat, query) {
           const q = query.trim().toLowerCase();
-          if (!q || chat.title.toLowerCase().includes(q)) return true;
-          for (const m of chat.nodes.values()) if (m.text.toLowerCase().includes(q)) return true;
-          return false;
+          if (!q || chat.title.toLowerCase().includes(q)) return '';
+          for (const m of chat.nodes.values()) {
+            const pos = m.text.toLowerCase().indexOf(q);
+            if (pos < 0) continue;
+            let start = Math.max(0, pos - 14);
+            // Avoid starting an English snippet in the middle of a word.
+            if (start > 0) {
+              const lead = m.text.slice(start, pos);
+              const sentence = lead.match(/^.*[.!?。！？\n]\s*/u);
+              const word = /^[-'a-z0-9]+\s+/i.exec(lead);
+              start += sentence?.[0].length || word?.[0].length || 0;
+            }
+            let end = Math.min(m.text.length, pos + Math.min(q.length, 500) + 60);
+            if (start > 0 && /[\uDC00-\uDFFF]/.test(m.text[start] || '')) start--;
+            if (/[\uDC00-\uDFFF]/.test(m.text[end] || '')) end++;
+            return (
+              (start > 0 ? '…' : '') +
+              m.text.slice(start, end).trim() +
+              (end < m.text.length ? '…' : '')
+            );
+          }
+          return null;
+        }
+        function matches(chat, query) {
+          return excerpt(chat, query) !== null;
         }
         // Search all paths without materializing every root-to-leaf transcript.
         function matchingPath(chat, query) {
@@ -1421,6 +1483,9 @@
           return 0;
         }
         function mask(messages, terms, stats) {
+          // Never truncate a pasted list silently. Missing its last lines can
+          // leave personal details in the export.
+          if (terms.length > 1800 && size(terms) > 1800) throw Error('tooManyTerms');
           const words = [
             ...new Set(
               terms
@@ -1433,16 +1498,28 @@
           const escaped = words
             .sort((a, b) => b.length - a.length)
             .map((s) => s.replace(/[.*+?^$()|[\]\\]/g, '\\$&'));
-          const pattern = new RegExp(escaped.join('|'), 'gu');
+          // Match at every starting position, including inside a previous
+          // hit. Merge overlapping spans before writing any characters out.
+          const pattern = new RegExp('(?=(' + escaped.join('|') + '))', 'gu');
           const unseen = new Set(words);
-          const result = messages.map((m) => ({
-            ...m,
-            text: m.text.replace(pattern, (match) => {
-              unseen.delete(match);
-              if (stats) stats.replacements++;
-              return '[redacted]';
-            }),
-          }));
+          const result = messages.map((m) => {
+            const source = m.text;
+            let text = '',
+              end = 0;
+            for (const hit of source.matchAll(pattern)) {
+              const value = hit[1];
+              if (stats && unseen.has(value)) {
+                // A longer alternative at this position also covers its prefixes.
+                for (const word of unseen) if (value.startsWith(word)) unseen.delete(word);
+              }
+              if (hit.index >= end) {
+                text += source.slice(end, hit.index) + '[redacted]';
+                if (stats) stats.replacements++;
+              }
+              end = Math.max(end, hit.index + value.length);
+            }
+            return end ? { ...m, text: text + source.slice(end) } : m;
+          });
           if (stats) stats.unmatched = unseen.size;
           return result;
         }
@@ -1571,9 +1648,7 @@
               continue;
             }
             // Only read the archive directory and conversation entries, never media.
-            const tail = new DataView(
-              await file.slice(Math.max(0, file.size - 65557)).arrayBuffer()
-            );
+            const tail = new DataView(await file.slice(Math.max(0, file.size - 65557)).arrayBuffer());
             const u = (v, i) => v.getUint32(i, true),
               s = (v, i) => v.getUint16(i, true);
             let e = tail.byteLength - 22;
@@ -1593,9 +1668,7 @@
               found = false;
             for (let i = 0; i < n; i++) {
               if (u(cd, p) !== 0x02014b50) throw Error('zip');
-              const name = new TextDecoder().decode(
-                new Uint8Array(cd.buffer, p + 46, s(cd, p + 28))
-              );
+              const name = new TextDecoder().decode(new Uint8Array(cd.buffer, p + 46, s(cd, p + 28)));
               const method = s(cd, p + 10),
                 expected = u(cd, p + 16),
                 cl = u(cd, p + 20),
@@ -1647,6 +1720,7 @@
           selected,
           parse,
           matches,
+          excerpt,
           matchingPath,
           mask,
           size,
@@ -1664,10 +1738,15 @@
       const labels = {
         mask: ['Hide text', '隐藏指定文字'],
         maskHelp: [
-          'One phrase per line. Exact matches in the export become [redacted]. The original stays visible here.',
-          '每行输入一个词或短语，区分大小写。导出时替换为 [redacted]，阅读区保留原文。',
+          'One phrase per line, up to 1,800 characters total. Exact matches become [redacted] in the export. The reader shows the original.',
+          '每行一个词或短语，共限 1,800 个字符，区分大小写。导出时替换为 [redacted]，阅读区保留原文。',
         ],
         privacy: ['Local only', '仅本机处理'],
+        offline: ['Get offline app', '下载离线版'],
+        tooManyTerms: [
+          'Shorten the list of phrases to 1,800 characters to export.',
+          '隐藏词列表超过 1,800 个字符，请缩短后再导出。',
+        ],
         open: ['Open export', '打开导出文件'],
         demo: ['Sample chats', '示例对话'],
         chats: ['Your chats', '我的对话'],
@@ -1732,10 +1811,7 @@
           '有内容被略过。只导出用户和助手的可见文字。',
         ],
         none: ['Select a message to export.', '请选择要导出的消息。'],
-        bad: [
-          'Enter a whole number from 256 to 1,000,000.',
-          '请输入 256 到 1,000,000 之间的整数。',
-        ],
+        bad: ['Enter a whole number from 256 to 1,000,000.', '请输入 256 到 1,000,000 之间的整数。'],
         reply: ['Choose a reply', '选择一条回答'],
         prompt: ['Choose a question', '选择一个问题'],
         route: ['Choose a branch', '选择对话分支'],
@@ -1925,6 +2001,8 @@
       }
       function language() {
         document.documentElement.lang = zh ? 'zh-CN' : 'en';
+        document.title = local('ChatBranchKit · Conversation export', 'ChatBranchKit · 对话导出');
+        $('webTools').hidden = !['http:', 'https:'].includes(location.protocol);
         $('lang').textContent = local('中文', 'English');
         document.querySelectorAll('[data-t]').forEach((el) => (el.textContent = t(el.dataset.t)));
         $('query').placeholder = t('search');
@@ -2005,15 +2083,25 @@
           offset = box.scrollTop;
         box.replaceChildren();
         let total = 0;
+        const query = $('query').value.trim().toLowerCase();
         for (const [i, c] of chats.entries()) {
-          if (!Kit.matches(c, $('query').value)) continue;
+          const snippet = Kit.excerpt(c, query);
+          if (snippet === null) continue;
           if (++total > show) break;
           const btn = element('button', '', 'chat');
           btn.setAttribute('aria-pressed', String(active === i));
           btn.title = c.title;
-          const name = element('strong', c.title);
+          const name = element('strong');
           name.dir = 'auto';
-          btn.append(name, element('small', [c.source, dateText(c)].filter(Boolean).join(' · ')));
+          messageText(name, c.title, query.slice(0, 500));
+          btn.append(name);
+          if (snippet) {
+            const found = element('span', '', 'excerpt');
+            found.dir = 'auto';
+            messageText(found, snippet, query.slice(0, 500));
+            btn.append(found);
+          }
+          btn.append(element('small', [c.source, dateText(c)].filter(Boolean).join(' · ')));
           btn.onclick = () => choose(i);
           box.append(btn);
         }
@@ -2143,15 +2231,10 @@
         if (c?.omitted) warnings.push(t('warn'));
         $('warn').hidden = !warnings.length;
         $('warn').textContent = warnings.join(' ');
-        $('length').textContent = local(
-          number(thread.length, 'message'),
-          thread.length + ' 条消息'
-        );
+        $('length').textContent = local(number(thread.length, 'message'), thread.length + ' 条消息');
         $('jump').hidden = !forks.length;
         $('jump').textContent =
-          c && forks.length
-            ? local(c.leaves.length + ' branches', c.leaves.length + ' 个分支')
-            : '';
+          c && forks.length ? local(c.leaves.length + ' branches', c.leaves.length + ' 个分支') : '';
         if (!thread.length && !forks.length)
           box.append(element('p', t(c ? 'blank' : 'load'), 'note'));
         const query = $('query').value.trim().toLowerCase().slice(0, 500);
@@ -2195,7 +2278,9 @@
           pages = importStatus ? [] : Kit.split(Kit.mask(selected, terms, stats), budget);
         } catch (e) {
           pages = [];
-          reason = t(e.message === 'budget' ? 'bad' : 'limit');
+          reason = t(
+            e.message === 'budget' ? 'bad' : e.message === 'tooManyTerms' ? 'tooManyTerms' : 'limit'
+          );
         }
         if (reset || page >= pages.length) page = 0;
         const n = pages.length;
@@ -2208,9 +2293,7 @@
           : reason;
         if (excluded) notes.push(local(excluded + ' excluded', '已排除 ' + excluded + ' 条'));
         if (stats.replacements)
-          notes.push(
-            local(stats.replacements + ' redacted', '已隐藏 ' + stats.replacements + ' 处')
-          );
+          notes.push(local(stats.replacements + ' redacted', '已隐藏 ' + stats.replacements + ' 处'));
         const noHits = !!(n && stats.unmatched);
         if (noHits)
           notes.push(
@@ -2231,11 +2314,7 @@
           n > 1 ? 'zip' : 'save'
         );
         $('copy').querySelector('span').textContent = t(n > 1 ? 'copyPart' : 'copy');
-        $('copy').disabled =
-          $('save').disabled =
-          $('inspect').disabled =
-          $('download').disabled =
-            !n;
+        $('copy').disabled = $('save').disabled = $('inspect').disabled = $('download').disabled = !n;
         $('pager').hidden = !n;
         turn();
       }
@@ -2329,6 +2408,7 @@
       };
       $('query').oninput = () => {
         clearTimeout(delay);
+        for (const mark of $('messages').querySelectorAll('mark')) mark.replaceWith(mark.textContent);
         delay = setTimeout(() => {
           show = 100;
           library();
@@ -2336,7 +2416,7 @@
         }, 110);
       };
       $('query').onkeydown = (e) => {
-        if (e.key === 'Enter') {
+        if (e.key === 'Enter' && !e.isComposing) {
           clearTimeout(delay);
           library();
           $('library').querySelector('button.chat')?.click();

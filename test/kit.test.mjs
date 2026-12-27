@@ -268,3 +268,38 @@ test('the bundled page has no remote scripts, network APIs or HTML injection sin
     )
   );
 });
+
+test('overlapping phrases hide the entire span, including repeats and shared prefixes', () => {
+  for (const [text, phrases, expected, regions] of [
+    ['Call 123-456-7890.', '123-456\n456-7890', 'Call [redacted].', 1],
+    ['home 123-456-7890', '456-7890\n123-456', 'home [redacted]', 1],
+    ['aaaa', 'aaa', '[redacted]', 1],
+    ['abcde', 'abc\nbc\ncde', '[redacted]', 1],
+    ['A😊BC', 'A😊\n😊B', '[redacted]C', 1],
+    ['A.B.C', 'A.\n.B.\n.C', '[redacted]', 1],
+    ['[one][two]', '[one]\n[two]', '[redacted][redacted]', 2],
+    ['ticket 1234', '12\n1234', 'ticket [redacted]', 1],
+  ]) {
+    const stats = { replacements: 0 };
+    const input = [message(text)];
+    assert.equal(k.mask(input, phrases, stats)[0].text, expected);
+    assert.equal(input[0].text, text);
+    assert.deepEqual(stats, { replacements: regions, unmatched: 0 });
+  }
+});
+
+test('a long list of phrases blocks export instead of silently dropping entries', () => {
+  assert.throws(() => k.mask([message('private')], 'a'.repeat(1800) + '\nprivate'), /tooManyTerms/);
+  assert.equal(k.mask([message('😊'.repeat(1800))], '😊'.repeat(1800))[0].text, '[redacted]');
+});
+
+test('search shows visible context at the hit, including off-path replies', () => {
+  const chat = k.normalize(demo[0]);
+  assert.match(k.excerpt(chat, 'FLASHCARDS'), /flashcards/i);
+  assert.equal(k.excerpt(chat, 'mars'), null);
+  assert.equal(k.excerpt(chat, chat.title), '');
+  const long = k.normalize({ mapping: { a: gpt('😊'.repeat(150) + ' target ' + '😊'.repeat(150)) } });
+  const text = k.excerpt(long, 'TARGET');
+  assert.match(text, /^….*target.*…$/);
+  assert.equal(text.isWellFormed(), true);
+});
