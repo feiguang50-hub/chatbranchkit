@@ -46,6 +46,39 @@ test('search can find a sibling branch without mixing its messages',()=>{
   assert.equal(k.matchingPath(c,'FLASHCARDS'),1);
   assert.equal(k.matchingPath(c,'sketch'),0);
 });
+test('private messages stay excluded after changing branches and revisiting a conversation',()=>{
+  const chat=k.normalize(demo[0]),other=k.normalize(demo[0]);
+  const ids=(chat,i)=>k.selected(chat,k.branch(chat,i)).map(m=>m.id);
+  k.select(chat,[k.branch(chat,0)[0]],false);
+  assert.deepEqual(ids(chat,1),['b','d','e']);
+  assert.deepEqual(ids(other,0),['a','b','c']);
+  k.select(chat,k.branch(chat,1),false);
+  assert.deepEqual(ids(chat,0),['c']);
+  k.select(chat,k.branch(chat,0),true);
+  assert.deepEqual(ids(chat,1),['a','b']);
+});
+test('flags truncated paths without treating a Claude root marker as a missing message',()=>{
+  const chat=k.normalize({mapping:{a:gpt('start'),b:gpt('end','missing')}});
+  assert.equal(k.trace(chat,0).missingParent,true);
+  assert.equal(k.trace(chat,1).missingParent,false);
+  const claude=k.normalize({chat_messages:[{sender:'human',text:'hello',parent_message_uuid:'00000000-0000-0000-0000-000000000000'}]});
+  assert.equal(k.trace(claude,0).missingParent,false);
+});
+test('shows skipped rows and files for mixed standalone and ZIP imports',async()=>{
+  const stats={},zip=k.pack([['conversations-001.json','[]'],['conversations-002.json',JSON.stringify([demo[0],{}])]]);
+  const data=await k.read([file({}),new File([zip],'archive.zip')],stats);
+  assert.equal(data.length,1);
+  assert.deepEqual(stats,{skippedFiles:2,skippedRows:1});
+  await assert.rejects(()=>k.read([file(demo),new File(['{'],'broken.json')]),SyntaxError);
+});
+test('redaction count matches literal occurrences only in included messages',()=>{
+  const stats={replacements:0},chat=k.normalize(demo[0]);
+  const thread=k.branch(chat,0);
+  k.select(chat,[thread[0]],false);
+  const result=k.mask(k.selected(chat,thread),'I’m curious\nMoon\nMoon',stats);
+  assert.equal(stats.replacements,1);
+  assert.doesNotMatch(k.split(result,400).join(''),/I’m curious|Moon/);
+});
 test('redaction uses literal phrases before splitting and preserves the source',()=>{
   const input=[message('a+b@example.org, foo.bar, foo, aab@example.org, [0] \\ $hi')];
   const result=k.mask(input,'foo\nfoo.bar\na+b@example.org\n[0]\n\\\n$hi');
@@ -77,6 +110,13 @@ test('markdown treats HTML, images and links as literal message text',()=>{
   assert.match(pages[0],/## 2 · Assistant/);
   assert.deepEqual(k.split([],256),[]);
   assert.throws(()=>k.split([],254),/budget/);
+});
+test('long messages break at nearby word boundaries without losing spaces',()=>{
+  const text='shoreline '.repeat(150);
+  const chunks=k.split([message(text)],256).map(p=>p.split('\n\n')[2].slice(4));
+  assert(chunks.length>1);
+  assert(chunks.every(chunk=>/^(shoreline )+$/.test(chunk)));
+  assert.equal(chunks.join(''),text);
 });
 test('reads multiple conversations and ignores unrelated ZIP entries',async()=>{
   const zip=k.pack([['profile.json','invalid'],['cache/conversations-000.json',JSON.stringify(demo[0])],['conversations-001.json',JSON.stringify(demo.slice(1))]]);
