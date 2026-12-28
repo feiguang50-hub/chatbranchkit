@@ -1,11 +1,12 @@
 [
   {
     "name": "Git file history",
+    "current_leaf_message_uuid": "follow-code",
     "chat_messages": [
       {
         "uuid": "one",
         "sender": "human",
-        "text": "Show the history of src/parser.py, including renames."
+        "text": "Show the commit history of app.js."
       },
       {
         "uuid": "two",
@@ -14,9 +15,45 @@
         "content": [
           {
             "type": "text",
-            "text": "    git log --follow -- src/parser.py"
+            "text": "git log -- app.js"
           }
         ]
+      },
+      {
+        "uuid": "last",
+        "parent_message_uuid": "two",
+        "sender": "human",
+        "text": "Only the last three commits."
+      },
+      {
+        "uuid": "last-code",
+        "parent_message_uuid": "last",
+        "sender": "assistant",
+        "text": "git log -3 -- app.js"
+      },
+      {
+        "uuid": "patch",
+        "parent_message_uuid": "two",
+        "sender": "human",
+        "text": "Show the diff for each commit."
+      },
+      {
+        "uuid": "patch-code",
+        "parent_message_uuid": "patch",
+        "sender": "assistant",
+        "text": "git log -p -- app.js"
+      },
+      {
+        "uuid": "follow",
+        "parent_message_uuid": "two",
+        "sender": "human",
+        "text": "Include history before the rename."
+      },
+      {
+        "uuid": "follow-code",
+        "parent_message_uuid": "follow",
+        "sender": "assistant",
+        "text": "git log --follow -- app.js"
       }
     ]
   },

@@ -17,7 +17,7 @@ const gpt = (text, parent = null, role = 'user') => ({
   message: { author: { role }, content: { content_type: 'text', parts: [text] } },
 });
 
-test('the examples match the files available from the file picker', () => {
+test('the built-in examples match the JSON fixtures in the repository', () => {
   assert.deepEqual([...k.sampleFiles('chatgpt'), ...k.sampleFiles('claude')], demo);
   for (const zh of [false, true]) {
     const chat = k.normalize(k.sampleFiles('chatgpt', zh)[0]);
@@ -25,8 +25,28 @@ test('the examples match the files available from the file picker', () => {
     assert.equal(k.matchingPath(chat, 'warehouse'), 1);
     assert.deepEqual(
       k.sampleFiles('claude', zh).map((c) => k.branch(k.normalize(c), 0).length),
-      [2, 2]
+      [4, 2]
     );
+  }
+});
+test('Claude follows each edited question back to the same starting messages', () => {
+  for (const zh of [false, true]) {
+    const chat = k.normalize(k.sampleFiles('claude', zh)[0]);
+    assert.equal(chat.leaves.length, 3);
+    const commands = ['--follow', '-p', '-3'];
+    for (const [i, flag] of commands.entries()) {
+      const { messages, forks } = k.trace(chat, i);
+      assert.deepEqual(
+        messages.slice(0, 2).map((m) => m.id),
+        ['one', 'two']
+      );
+      assert.equal(forks[0].at, 2);
+      assert.equal(forks[0].choices.length, 3);
+      const [doc] = k.split(messages, 4000, zh);
+      assert(doc.includes('git log ' + flag + ' -- app.js'));
+      assert.equal(commands.filter((v) => doc.includes('git log ' + v + ' -- app.js')).length, 1);
+      assert(doc.startsWith(zh ? '# 对话记录' : '# Transcript'));
+    }
   }
 });
 test('ChatGPT keeps active and edited questions on separate branches', () => {
@@ -234,6 +254,27 @@ test('markdown treats HTML, images and links as literal message text', () => {
   assert.match(pages[0], /## 2 · Assistant/);
   assert.deepEqual(k.split([], 256), []);
   assert.throws(() => k.split([], 254), /budget/);
+});
+test('branch position follows Unicode, redaction and part breaks', () => {
+  const target = { id: 'target' };
+  const rows = k.mask(
+    [
+      { ...message('shared 隐私🙂 '.repeat(80)), id: 'prefix' },
+      { ...message('new answer', 'assistant'), id: target.id },
+      { ...message('after'), id: 'tail' },
+    ],
+    '隐私'
+  );
+  for (const zh of [false, true]) {
+    for (const limit of [256, 4000]) {
+      const pages = k.split(rows, limit, zh, target);
+      assert.deepEqual(pages, k.split(rows, limit, zh));
+      assert.equal(target.part > 0, limit === 256);
+      assert(pages[target.part].includes('new answer'));
+      assert(pages[target.part].slice(target.offset).startsWith('## 2 · '));
+      assert(!pages.join('').includes('隐私'));
+    }
+  }
 });
 test('long messages break at nearby word boundaries without losing spaces', () => {
   const text = 'shoreline '.repeat(150);

@@ -109,7 +109,7 @@
         margin: 0;
         flex: none;
       }
-      input:not([type='checkbox']),
+      input:is([type='search'], [type='number']),
       textarea {
         min-width: 0;
         border-radius: 5px;
@@ -122,8 +122,7 @@
       summary {
         touch-action: manipulation;
       }
-      button,
-      .pick {
+      button {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -141,8 +140,7 @@
         background: transparent;
         border-color: transparent;
       }
-      .primary,
-      .pick {
+      .primary {
         background: var(--ink);
         color: var(--paper);
         border-color: var(--ink);
@@ -171,8 +169,7 @@
         button:enabled:hover {
           background-color: var(--shade);
         }
-        .primary:enabled:hover,
-        #browse:hover .pick {
+        .primary:enabled:hover {
           background: color-mix(in srgb, var(--ink) 84%, var(--paper));
         }
         button:enabled:hover,
@@ -257,103 +254,389 @@
         display: none;
       }
 
-      /* File picker */
+      /* Paired branch selector and Markdown output */
+      :root {
+        --route: #19644e;
+        --trail: #c9ccca;
+        --chosen: #f1f7f4;
+        --focus-ink: #165942;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --route: #88d8bc;
+          --trail: #515452;
+          --chosen: #20322c;
+          --focus-ink: #aeebd3;
+        }
+      }
+      button,
+      select,
+      input[type='radio'],
+      summary {
+        -webkit-tap-highlight-color: transparent;
+      }
+      body:not(.editing) #bar {
+        padding-inline: max(4.5vw, calc((100% - 1060px) / 2));
+        min-height: 56px;
+      }
       #home {
         flex: 1;
         overflow: auto;
-        display: flex;
-        padding: clamp(28px, 7vh, 72px) 24px clamp(32px, 14vh, 152px);
+        padding: clamp(22px, calc(28vh - 174px), 100px) clamp(24px, 4.5vw, 76px) 18px;
       }
-      .chooser {
-        width: min(100%, 520px);
-        margin: auto;
+      .desk {
+        max-width: 1060px;
+        margin: 0 auto;
+      }
+      .opening,
+      .benchBar,
+      .benchFoot,
+      .under {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+      }
+      .opening {
+        margin: 0 0 23px;
       }
       #homeTitle {
-        font-size: 23px;
-        line-height: 1.4;
-        margin-bottom: 20px;
-        letter-spacing: -0.4px;
+        font-size: clamp(25px, 2.25vw, 33px);
+        line-height: 1.25;
+        font-weight: 600;
+        letter-spacing: -0.035em;
       }
-      #browse {
-        background: var(--canvas);
-        width: 100%;
-        flex-direction: column;
-        border: 1px dashed var(--line);
-        border-radius: 9px;
-        padding: 30px 14px 32px;
-        gap: 4px;
-      }
-      #browse:hover,
-      #browse:focus-visible {
-        border-color: var(--muted);
-      }
-      .folder {
-        width: 72px;
-        height: 58px;
-        margin-bottom: 12px;
-        stroke-width: 1.55;
-      }
-      #browse strong {
-        font-size: 16px;
-        font-weight: 500;
+      :lang(zh) #homeTitle {
+        letter-spacing: 0;
       }
       #formats {
+        margin-top: 7px;
         color: var(--muted);
-        font-size: 13px;
-        font-weight: 400;
+        font-size: 14px;
       }
-      .pick {
-        margin-top: 16px;
-        padding: 8px 22px;
-        min-height: 38px;
+      #browse {
+        min-height: 43px;
+        padding: 10px 20px;
+        gap: 10px;
+        font-size: 15px;
+        white-space: nowrap;
       }
-      .examples {
-        margin: 30px 0 26px;
-      }
-      .examples h2 {
-        font-size: 13px;
-        color: var(--muted);
-        padding-bottom: 9px;
-        border-bottom: 1px solid var(--edge);
-      }
-      .examples button {
-        width: 100%;
-        min-height: 48px;
-        text-align: start;
-        padding: 10px 4px;
-        gap: 12px;
-        border: none;
-        border-bottom: 1px solid var(--edge);
-        border-radius: 0;
-      }
-      .examples button > span {
-        flex: auto;
-        font: 14px var(--code);
-      }
-      .examples button > svg {
+      #browse svg {
         width: 19px;
         height: 19px;
-        color: var(--muted);
       }
-      .examples small {
-        font-size: 13px;
+      .bench {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .choicePane,
+      .proof {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .proof {
+        border-left: 1px solid var(--edge);
+        background: var(--canvas);
+      }
+      .benchBar,
+      .benchFoot {
+        padding: 0 20px;
+        min-height: 54px;
+        flex: none;
+      }
+      .benchBar {
+        border-bottom: 1px solid var(--edge);
+      }
+      .choicePane .benchBar {
+        justify-content: flex-start;
+        gap: 9px;
+      }
+      .benchBar h2 {
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .benchBar h2 svg {
+        width: 21px;
+        height: 18px;
+        stroke-width: 1.6;
+      }
+      #exampleLabel {
         font-weight: 400;
         color: var(--muted);
+        font-size: 13px;
       }
-      .examples button > .go {
-        transform: rotate(-90deg);
-        width: 15px;
-        height: 15px;
+      .exampleSelect {
+        position: relative;
+        max-width: 100%;
+        min-width: 0;
       }
-      .local {
+      .exampleSelect svg {
+        position: absolute;
+        right: 7px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 14px;
+        pointer-events: none;
+      }
+      #exampleKind {
+        font: inherit;
+        font-weight: 600;
+        color: var(--ink);
+        appearance: none;
+        background: transparent;
+        border: none;
+        max-width: 100%;
+        padding: 7px 26px 7px 7px;
+        cursor: pointer;
+        border-radius: 5px;
+      }
+      #exampleKind option {
+        color: var(--ink);
+        background: var(--paper);
+      }
+      #exampleKind:hover {
+        background: var(--shade);
+      }
+      .bench .bare {
+        font-size: 13px;
         gap: 6px;
+        padding: 5px 9px;
+        min-height: 34px;
+        margin-right: -9px;
+      }
+      .bench .bare svg {
+        width: 16px;
+        height: 16px;
+      }
+      .benchFoot {
         color: var(--muted);
         font-size: 13px;
-        justify-content: center;
+        border-top: 1px solid var(--edge);
+        min-height: 51px;
+      }
+      .benchFoot button {
+        color: var(--ink);
+      }
+      #sampleMap {
+        flex: 1;
+        padding: 27px 26px 26px 35px;
+        font-size: 15px;
+        --indent: 40px;
+        --dot: 14px;
+        --joint: 31px;
+      }
+      .stem {
+        position: relative;
+        padding: 0 0 19px 25px;
+        line-height: 1.55;
+        overflow-wrap: anywhere;
+      }
+      .stem::before,
+      .route::before,
+      .route::after {
+        content: '';
+        position: absolute;
+        left: 0;
+      }
+      .stem::before {
+        top: 11px;
+        bottom: 0;
+        border-left: 2px solid var(--route);
+      }
+      .stem::after {
+        content: '';
+        width: 11px;
+        height: 11px;
+        position: absolute;
+        top: 6px;
+        left: -4.5px;
+        border-radius: 50%;
+        background: var(--route);
+        box-shadow: 0 0 0 3px var(--paper);
+      }
+      .stem p {
+        font-weight: 600;
+        white-space: pre-wrap;
+      }
+      #sampleMap code {
+        display: block;
+        font: 14px/1.5 var(--code);
+        color: var(--muted);
+        overflow-wrap: anywhere;
+        margin-top: 6px;
+        white-space: pre-wrap;
+      }
+      .route {
+        position: relative;
+        display: block;
+        padding: 5px 0 5px var(--indent);
+        cursor: pointer;
+      }
+      .route:not(:last-child)::before {
+        top: 0;
+        bottom: 0;
+        border-left: 2px solid var(--trail);
+      }
+      .route::after {
+        border-left: 2px solid var(--trail);
+        border-bottom: 2px solid var(--trail);
+        height: var(--joint);
+        width: var(--indent);
+        border-bottom-left-radius: 14px;
+        top: 0;
+        pointer-events: none;
+      }
+      .route:has(input:checked)::after {
+        z-index: 2;
+      }
+      .route:has(~ .route input:checked)::before {
+        z-index: 1;
+      }
+      .route:has(input:checked)::after,
+      .route:has(~ .route input:checked)::before {
+        border-color: var(--route);
+      }
+      .route input {
+        z-index: 3;
+        padding: 0;
+        position: absolute;
+        top: calc(var(--joint) + 1px);
+        left: var(--indent);
+        margin: 0;
+        transform: translate(-50%, -50%);
+        appearance: none;
+        width: var(--dot);
+        height: var(--dot);
+        border: 2px solid var(--line);
+        background: var(--paper);
+        border-radius: 50%;
+        cursor: pointer;
+      }
+      .route input:checked {
+        border-color: var(--route);
+        background: var(--route);
+        box-shadow: inset 0 0 0 2px var(--paper);
+      }
+      .routeText {
+        display: block;
+        position: relative;
+        padding: 13px 29px 13px 21px;
+        border: 1px solid transparent;
+        border-radius: 7px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+      }
+      .routeText svg {
+        display: none;
+        position: absolute;
+        top: 17px;
+        right: 12px;
+        color: var(--route);
+        stroke-width: 2.2;
+      }
+      .route input:checked + .routeText {
+        background: var(--chosen);
+        border-color: color-mix(in srgb, var(--route) 55%, var(--paper));
+        color: var(--focus-ink);
+        font-weight: 600;
+      }
+      .route input:checked + .routeText svg {
+        display: block;
+      }
+      #sampleMap .route input:checked + .routeText code {
+        color: var(--focus-ink);
+      }
+      .route input:focus-visible {
+        outline: 0;
+      }
+      .route input:focus-visible + .routeText {
+        outline: 2px solid var(--ink);
+        outline-offset: 2px;
+      }
+      @media (hover: hover) {
+        .route:hover input:not(:checked) + .routeText {
+          background: var(--canvas);
+          border-color: var(--edge);
+        }
+      }
+      @media (forced-colors: active) {
+        .route input {
+          appearance: auto;
+        }
+      }
+      #sampleText {
+        flex: 1;
+        font: 14px/1.43 var(--code);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        margin: 0;
+        overflow: auto;
+        padding: 17px 0;
+        max-height: clamp(396px, 50vh, 450px);
+        tab-size: 4;
+      }
+      #sampleText:focus-visible {
+        outline-offset: -2px;
+      }
+      .line {
+        position: relative;
+        display: inline-block;
+        vertical-align: top;
+        width: 100%;
+        padding: 0 18px 0 56px;
+        min-height: 1.43em;
+      }
+      .line::before {
+        content: attr(data-n);
+        font-weight: 400;
+        font-size: 12px;
+        line-height: 1.8;
+        width: 29px;
+        text-align: right;
+        color: var(--muted);
+        position: absolute;
+        left: 5px;
+        top: 0;
+        opacity: 0.74;
+        user-select: none;
+      }
+      .line.heading {
+        font-weight: 600;
+      }
+      .line.follow {
+        color: var(--focus-ink);
+        background: var(--chosen);
+      }
+      .line.follow::after {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        content: '';
+        border-left: 2px solid var(--route);
+      }
+      .under,
+      .local {
+        color: var(--muted);
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+      }
+      .under {
+        margin-top: 17px;
+      }
+      .local {
+        gap: 7px;
       }
       .local svg {
-        width: 14px;
-        height: 14px;
+        width: 15px;
+        height: 15px;
       }
       #homeIssue,
       #importIssue,
@@ -364,10 +647,157 @@
         overflow-wrap: anywhere;
       }
       #homeIssue {
-        margin-top: 14px;
+        margin: -9px 0 15px;
+      }
+      #homeIssue.reading {
+        color: var(--muted);
       }
       #importIssue {
         margin: 12px 0 0;
+      }
+      @media (pointer: coarse) {
+        .dragHint {
+          display: none;
+        }
+      }
+      @media (max-width: 1000px) {
+        #sampleMap {
+          padding: 23px 18px 22px 25px;
+          --indent: 29px;
+        }
+        #sampleMap code,
+        #sampleText {
+          font-size: 13px;
+        }
+        .routeText {
+          padding-left: 17px;
+        }
+        .line {
+          padding-inline: 43px 14px;
+        }
+        .line::before {
+          width: 23px;
+          line-height: 1.65;
+        }
+        .benchBar,
+        .benchFoot {
+          padding-inline: 16px;
+          gap: 10px;
+        }
+      }
+      @media (max-width: 780px) {
+        body:not(.editing) #bar {
+          min-height: 53px;
+          padding-inline: 18px;
+        }
+        #home {
+          padding: 27px 18px 30px;
+        }
+        .desk {
+          max-width: 600px;
+        }
+        .bench {
+          display: block;
+        }
+        .proof {
+          border-left: 0;
+          border-top: 1px solid var(--line);
+        }
+        .opening {
+          flex-wrap: wrap;
+          margin-bottom: 20px;
+        }
+        .benchBar,
+        .benchFoot {
+          min-height: 46px;
+        }
+        #sampleMap {
+          font-size: 14px;
+          padding-block: 17px;
+          --joint: 25px;
+        }
+        .stem {
+          padding-left: 22px;
+          padding-bottom: 10px;
+        }
+        .route {
+          padding-block: 3px;
+        }
+        .routeText {
+          padding-block: 9px;
+        }
+        .routeText svg {
+          top: 12px;
+        }
+        #sampleMap code {
+          margin-top: 4px;
+        }
+        .under {
+          justify-content: center;
+        }
+        .dragHint {
+          display: none;
+        }
+        #sampleText {
+          min-height: 0;
+          max-height: clamp(178px, 23vh, 298px);
+          padding: 11px 0;
+        }
+      }
+      @media (max-width: 560px) {
+        #home {
+          padding-top: 19px;
+        }
+        #homeTitle {
+          font-size: 23px;
+        }
+        #formats {
+          font-size: 13px;
+        }
+        #browse {
+          width: 100%;
+          min-height: 41px;
+          font-size: 14px;
+        }
+        .opening {
+          gap: 15px;
+        }
+        .opening > div {
+          width: 100%;
+        }
+        #sampleMap {
+          padding-inline: 18px 12px;
+          --indent: 20px;
+          --dot: 12px;
+        }
+        #sampleMap code {
+          font-size: 12px;
+        }
+        #exampleKind {
+          font-size: 14px;
+        }
+        .benchBar,
+        .benchFoot {
+          padding-inline: 12px;
+        }
+        .benchFoot,
+        .bench .bare {
+          font-size: 12px;
+        }
+        .line {
+          padding-inline: 36px 9px;
+        }
+        .line::before {
+          width: 19px;
+          font-size: 11px;
+        }
+        .routeText {
+          padding-inline: 14px 22px;
+        }
+        .routeText svg {
+          right: 6px;
+          width: 14px;
+        }
       }
 
       /* Conversation list */
@@ -396,7 +826,7 @@
         border-right: 1px solid var(--edge);
       }
       #rail > *:not(#library),
-      #transfer > * {
+      #transfer > *:not(#live) {
         flex: none;
       }
       #open,
@@ -599,24 +1029,74 @@
       }
       .fork {
         margin: 0 0 0 29px;
-        padding: 3px 0 3px 14px;
-        border-left: 2px solid var(--line);
         scroll-margin-top: 20px;
       }
       .fork p {
-        font-size: 12px;
-        margin: 0 0 8px 2px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
         color: var(--muted);
+        font-size: 13px;
+        margin: 0 0 5px;
+      }
+      .fork p svg {
+        height: 17px;
+        width: 15px;
+        stroke-width: 2.5;
+      }
+      .option {
+        position: relative;
+        padding: 3px 0 3px 32px;
+      }
+      .option::before,
+      .option::after {
+        position: absolute;
+        left: 7px;
+        top: 0;
+        content: '';
+        border-left: 2px solid var(--trail);
+      }
+      .option:not(:last-child)::before {
+        height: 100%;
+      }
+      .option::after {
+        height: 20px;
+        width: 24px;
+        border-bottom: 2px solid var(--trail);
+        border-bottom-left-radius: 11px;
+      }
+      .option:has([aria-pressed='true'])::after {
+        z-index: 2;
+      }
+      .option:has(~ .option [aria-pressed='true'])::before {
+        z-index: 1;
+      }
+      .option:has([aria-pressed='true'])::after,
+      .option:has(~ .option [aria-pressed='true'])::before {
+        border-color: var(--route);
       }
       .option button {
+        position: relative;
+        display: flex;
+        justify-content: space-between;
         width: 100%;
         text-align: start;
-        padding: 7px 12px;
-        gap: 12px;
-        border: 1px solid transparent;
         background: transparent;
-        justify-content: space-between;
         font-weight: 400;
+        padding: 8px 10px 8px 15px;
+        border-color: transparent;
+      }
+      .option button::before {
+        content: '';
+        position: absolute;
+        left: -6px;
+        top: 12px;
+        width: 8px;
+        height: 8px;
+        background: var(--paper);
+        border: 2px solid var(--line);
+        border-radius: 50%;
+        z-index: 3;
       }
       .option span {
         overflow-wrap: anywhere;
@@ -624,11 +1104,54 @@
       }
       .option [aria-pressed='true'],
       .option [aria-pressed='true']:enabled:hover {
-        background: var(--shade);
-        font-weight: 500;
+        background: var(--chosen);
+        color: var(--focus-ink);
+        border-color: color-mix(in srgb, var(--route) 55%, var(--paper));
+        font-weight: 600;
+      }
+      .option [aria-pressed='true']::before {
+        border-color: var(--route);
+        background: var(--route);
       }
       .option [aria-pressed='false'] {
         color: var(--muted);
+      }
+      #live {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        flex: 1;
+        margin-top: 24px;
+        padding-top: 16px;
+        border-top: 1px solid var(--edge);
+      }
+      #live h2 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 500;
+      }
+      #liveText {
+        margin-top: 10px;
+        flex: 1;
+        overflow: auto;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        tab-size: 4;
+        font: 13px/1.5 var(--code);
+        background: var(--canvas);
+        padding: 12px;
+        border-radius: 5px;
+      }
+      #drawer #live {
+        display: none;
+      }
+      @media (max-height: 670px) {
+        #live {
+          display: none;
+        }
       }
 
       /* Export settings and preview */
@@ -791,6 +1314,18 @@
         font-variant-numeric: tabular-nums;
         font-size: 13px;
       }
+      #manual {
+        width: min(600px, 95vw);
+      }
+      #manualText {
+        width: 100%;
+        resize: vertical;
+        font: 14px/1.5 var(--code);
+        margin-top: 14px;
+        min-height: 120px;
+        max-height: 60dvh;
+        white-space: pre-wrap;
+      }
       #notice {
         position: fixed;
         z-index: 3;
@@ -893,25 +1428,7 @@
           padding-bottom: 32px;
         }
       }
-      @media (pointer: coarse), (max-width: 560px) {
-        #browse strong {
-          display: none;
-        }
-        #browse {
-          border-style: solid;
-        }
-      }
       @media (max-width: 560px) {
-        #home {
-          padding: 30px 20px 42px;
-        }
-        #homeTitle {
-          font-size: 21px;
-          margin-bottom: 16px;
-        }
-        #browse {
-          padding: 26px 8px;
-        }
         #bar {
           min-height: 52px;
           gap: 8px;
@@ -934,8 +1451,7 @@
           padding: 18px 0;
         }
         .fork {
-          margin-left: 24px;
-          padding-left: 8px;
+          margin-left: 23px;
         }
         #review {
           padding: 13px;
@@ -946,12 +1462,8 @@
         .meta,
         .note,
         #byline,
-        .local,
-        .examples small {
+        .local {
           font-size: 12px;
-        }
-        .examples button {
-          gap: 8px;
         }
         .body code {
           font-size: 13px;
@@ -1026,11 +1538,11 @@
       <symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" /></symbol>
       <symbol id="menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16" /></symbol>
       <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
-      <symbol id="fileCode" viewBox="0 0 24 24">
-        <path
-          d="M14 2H5a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V8L14 2Zm0 0v6h6M10 11c-2 0 0 3-2.5 3.5C10 15 8 18 10 18m4-7c2 0 0 3 2.5 3.5C14 15 16 18 14 18"
-        />
+      <symbol id="mdIcon" viewBox="0 0 24 20">
+        <rect x="1" y="3" width="22" height="14" rx="2" />
+        <path d="M5 13V7l3 3 3-3v6m6-6v6m-2.5-2.5L17 13l2.5-2.5" />
       </symbol>
+      <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></symbol>
     </svg>
 
     <header id="bar">
@@ -1062,48 +1574,67 @@
       accept=".zip,.json,application/json,application/zip"
     />
     <main id="home" aria-labelledby="homeTitle">
-      <div class="chooser">
-        <h1 id="homeTitle" data-t="empty"></h1>
-        <button id="browse" aria-labelledby="pick" aria-describedby="formats">
-          <svg class="folder" viewBox="0 0 80 64" aria-hidden="true">
-            <path
-              fill="var(--line)"
-              stroke="var(--muted)"
-              d="M7 50V14q0-4 4-4h17l6 6h31q4 0 4 4v30Z"
-            />
-            <g fill="var(--paper)">
-              <path d="M47 36V4h17l8 8v25Z" />
-              <path d="M64 4v8h8" />
-              <path d="M20 37V11h17l8 8v18Z" transform="rotate(-10 20 37)" />
-            </g>
-            <path
-              fill="var(--paper)"
-              d="M5 28q-1-5 4-5h19l5 5h39q4 0 3 5l-5 21q-1 4-5 4H14q-4 0-5-4Z"
-            />
-            <path d="M35 46v-7m0 4h3q6 0 6-5" />
-            <circle cx="35" cy="48" r="2" />
-            <circle cx="35" cy="37" r="2" />
-            <circle cx="44" cy="36" r="2" />
-          </svg>
-          <strong data-t="load"></strong>
-          <span id="formats" data-t="formats"></span>
-          <span class="pick" id="pick" data-t="pick"></span>
-        </button>
+      <div class="desk">
+        <div class="opening">
+          <div>
+            <h1 id="homeTitle" data-t="empty"></h1>
+            <p id="formats" data-t="formats"></p>
+          </div>
+          <button id="browse" class="primary" aria-describedby="formats">
+            <svg><use href="#folder" /></svg><span data-t="pick"></span>
+          </button>
+        </div>
         <p id="homeIssue" role="status" hidden></p>
-        <section class="examples" aria-labelledby="exampleLabel">
-          <h2 id="exampleLabel" data-t="examples"></h2>
-          <button id="exampleGPT">
-            <svg><use href="#fileCode" /></svg><span>chatgpt.json</span>
-            <small data-t="twoBranches"></small><svg class="go"><use href="#down" /></svg>
-          </button>
-          <button id="exampleClaude">
-            <svg><use href="#fileCode" /></svg><span>claude.json</span>
-            <small data-t="twoChats"></small><svg class="go"><use href="#down" /></svg>
-          </button>
-        </section>
-        <p class="local">
-          <svg><use href="#lock" /></svg><span data-t="privacy"></span>
-        </p>
+        <div class="bench">
+          <section class="choicePane" aria-labelledby="exampleLabel">
+            <div class="benchBar">
+              <h2 id="exampleLabel" data-t="examples"></h2>
+              <label class="exampleSelect">
+                <select id="exampleKind" aria-labelledby="exampleLabel">
+                  <option value="claude" data-t="gitExample"></option>
+                  <option value="chatgpt" data-t="csvExample"></option>
+                </select>
+                <svg><use href="#down" /></svg>
+              </label>
+            </div>
+            <div id="sampleMap">
+              <div class="stem">
+                <p id="sampleQuery"></p>
+                <code id="sampleReply"></code>
+              </div>
+              <div id="routes" role="radiogroup" aria-labelledby="routeLabel"></div>
+            </div>
+            <div class="benchFoot">
+              <span id="routeLabel" data-t="pickRoute"></span>
+              <button type="button" id="editSample" class="bare">
+                <span data-t="editSample"></span><svg><use href="#right" /></svg>
+              </button>
+            </div>
+          </section>
+          <section class="proof" aria-labelledby="sampleLabel">
+            <div class="benchBar">
+              <h2 id="sampleLabel">
+                <svg><use href="#mdIcon" /></svg><span data-t="preview"></span>
+              </h2>
+              <button class="bare" id="copySample">
+                <svg><use href="#clone" /></svg><span data-t="copy"></span>
+              </button>
+            </div>
+            <pre id="sampleText" tabindex="0" aria-labelledby="sampleLabel"></pre>
+            <div class="benchFoot">
+              <span id="sampleStats" role="status"></span>
+              <button id="saveSample" class="bare">
+                <svg><use href="#export" /></svg><span data-t="saveSample"></span>
+              </button>
+            </div>
+          </section>
+        </div>
+        <div class="under">
+          <span class="local"
+            ><svg><use href="#lock" /></svg><span data-t="privacy"></span
+          ></span>
+          <span class="dragHint" data-t="load"></span>
+        </div>
       </div>
     </main>
     <main id="workspace" hidden>
@@ -1181,6 +1712,12 @@
             </button>
           </div>
         </div>
+        <section id="live" hidden>
+          <h2>
+            <svg><use href="#mdIcon" /></svg><span data-t="preview"></span>
+          </h2>
+          <pre id="liveText" tabindex="0"></pre>
+        </section>
       </aside>
     </main>
     <dialog id="drawer">
@@ -1202,6 +1739,13 @@
         </div>
         <button class="primary" id="download"></button>
       </div>
+    </dialog>
+    <dialog id="manual" aria-labelledby="manualTitle">
+      <div class="row">
+        <label for="manualText" id="manualTitle" data-t="manual"></label>
+        <button id="done" data-t="close"></button>
+      </div>
+      <textarea id="manualText" rows="9" readonly spellcheck="false"></textarea>
     </dialog>
     <div id="notice" role="status" hidden></div>
     <div id="drop" data-t="drop"></div>
@@ -1498,7 +2042,7 @@
         }
         // A character means one Unicode code point. All headings, whitespace and
         // indentation count. Lines are literal Markdown code so links stay inert.
-        function split(messages, budget) {
+        function split(messages, budget, zh = false, focus = null) {
           if (!Number.isInteger(budget) || budget < 256 || budget > 1000000)
             throw RangeError('budget');
           const pages = [];
@@ -1507,15 +2051,22 @@
           function start() {
             if (buf) pages.push(buf);
             if (pages.length >= 10000) throw Error('limit');
-            buf = '# Transcript · ' + (pages.length + 1) + '\n\n';
+            buf = (zh ? '# 对话记录 · ' : '# Transcript · ') + (pages.length + 1) + '\n\n';
             left = budget - size(buf);
           }
           for (const [i, m] of messages.entries()) {
-            const title = '## ' + (i + 1) + ' · ' + (m.role === 'user' ? 'User' : 'Assistant');
+            const role = m.role === 'user' ? (zh ? '我' : 'User') : zh ? '助手' : 'Assistant';
+            const title = '## ' + (i + 1) + ' · ' + role;
             const text = m.text.replace(/\r\n?/g, '\n');
             const length =
               size(text) + 4 * (1 + (text.match(/\n/g) || []).length) + 2 + size(title) + 2;
             if (!buf || length > left) start();
+            // Record a position in the final, redacted output. A long shared
+            // history can push the first line of a new branch several parts in.
+            if (focus && m.id === focus.id) {
+              focus.part = pages.length;
+              focus.offset = buf.length;
+            }
             let head = title + '\n\n    ';
             buf += head;
             left -= size(head);
@@ -1532,7 +2083,7 @@
                 buf = buf.slice(0, cut);
                 buf += '\n\n';
                 start();
-                head = title + ' (continued)\n\n    ' + tail;
+                head = title + (zh ? '（续）' : ' (continued)') + '\n\n    ' + tail;
                 buf += head;
                 left -= size(head);
                 lineEnd = wordEnd = 0;
@@ -1731,20 +2282,54 @@
           return [
             {
               name: text('Git file history', 'Git 文件历史'),
+              current_leaf_message_uuid: 'follow-code',
               chat_messages: [
                 {
                   uuid: 'one',
                   sender: 'human',
-                  text: text(
-                    'Show the history of src/parser.py, including renames.',
-                    '查 src/parser.py 的提交记录，改名前的也要。'
-                  ),
+                  text: text('Show the commit history of app.js.', '查一下 app.js 的提交记录。'),
                 },
                 {
                   uuid: 'two',
                   parent_message_uuid: 'one',
                   sender: 'assistant',
-                  content: [{ type: 'text', text: '    git log --follow -- src/parser.py' }],
+                  content: [{ type: 'text', text: 'git log -- app.js' }],
+                },
+                {
+                  uuid: 'last',
+                  parent_message_uuid: 'two',
+                  sender: 'human',
+                  text: text('Only the last three commits.', '只看最近三次提交。'),
+                },
+                {
+                  uuid: 'last-code',
+                  parent_message_uuid: 'last',
+                  sender: 'assistant',
+                  text: 'git log -3 -- app.js',
+                },
+                {
+                  uuid: 'patch',
+                  parent_message_uuid: 'two',
+                  sender: 'human',
+                  text: text('Show the diff for each commit.', '显示每次提交改了哪些行。'),
+                },
+                {
+                  uuid: 'patch-code',
+                  parent_message_uuid: 'patch',
+                  sender: 'assistant',
+                  text: 'git log -p -- app.js',
+                },
+                {
+                  uuid: 'follow',
+                  parent_message_uuid: 'two',
+                  sender: 'human',
+                  text: text('Include history before the rename.', '也要改名前的记录。'),
+                },
+                {
+                  uuid: 'follow-code',
+                  parent_message_uuid: 'follow',
+                  sender: 'assistant',
+                  text: 'git log --follow -- app.js',
                 },
               ],
             },
@@ -1787,16 +2372,19 @@
 
       const $ = (id) => document.getElementById(id);
       const labels = {
-        empty: ['Open a chat export', '打开对话'],
+        empty: ['Export a conversation branch', '导出对话分支'],
         formats: [
-          'ChatGPT or Claude export (.zip, .json)',
-          'ChatGPT 或 Claude 导出的 ZIP、JSON 文件',
+          'ChatGPT or Claude exports in ZIP or JSON format',
+          '支持 ChatGPT 和 Claude 导出的 ZIP、JSON 文件',
         ],
-        load: ['Drop files here', '拖放文件到这里'],
-        pick: ['Choose files…', '选择文件…'],
-        examples: ['Sample files', '示例文件'],
-        twoBranches: ['2 branches', '2 个分支'],
-        twoChats: ['2 chats', '2 段对话'],
+        load: ['Drop a file anywhere to open it', '文件可直接拖入窗口'],
+        pick: ['Open files…', '打开文件…'],
+        examples: ['Example', '示例'],
+        gitExample: ['Git file history', 'Git 文件历史'],
+        csvExample: ['CSV to JSON', 'CSV 转 JSON'],
+        pickRoute: ['Choose a follow-up', '选择一条追问'],
+        editSample: ['Edit example', '编辑示例'],
+        saveSample: ['Save .md', '保存 .md'],
         mask: ['Redact text', '隐藏文字'],
         maskHelp: [
           'One phrase per line. Matching text becomes [redacted] in the export only. Case-sensitive. 1,800 characters total.',
@@ -1843,7 +2431,7 @@
         ],
         reading: ['Reading files…', '正在读取…'],
         copied: ['Copied', '已复制'],
-        manual: ['Copy the selected text.', '请手动复制选中的文字。'],
+        manual: ['Copy the selected text.', '请复制下方已选中的文字。'],
         user: ['You', '我'],
         blank: ['This branch has no visible text.', '这个分支没有正文。'],
         warn: ['Attachments or non-text content omitted.', '附件或非文字内容未导出。'],
@@ -1890,6 +2478,7 @@
         thread = [],
         pages = [],
         page = 0,
+        reveal = null,
         sample = false,
         token = 0,
         timeout,
@@ -1925,6 +2514,7 @@
         $('webTools').hidden = !['http:', 'https:'].includes(location.protocol);
         $('lang').textContent = local('中文', 'English');
         document.querySelectorAll('[data-t]').forEach((el) => (el.textContent = t(el.dataset.t)));
+        showExample();
         $('query').placeholder = t('search');
         $('jump').title = t('jump');
         for (const [id, key] of Object.entries({
@@ -1977,6 +2567,11 @@
             );
         }
         $('homeIssue').hidden = !notes.length || !!chats.length;
+        $('homeIssue').classList.toggle('reading', importStatus === 'reading');
+        $('saveSample').disabled =
+          $('copySample').disabled =
+          $('editSample').disabled =
+            importStatus === 'reading';
         $('homeIssue').textContent = chats.length ? '' : notes.join(' ');
         issue.hidden = !notes.length;
         $('importText').textContent = notes.join(' ');
@@ -2000,7 +2595,7 @@
       function library() {
         showImport();
         $('collection').textContent = sample
-          ? t('demo') + ' · ' + sample + '.json'
+          ? t('demo') + ' · ' + chats[0].source
           : t('chats') + ' (' + chats.length + ')';
         $('clear').hidden = !chats.length && !importStatus;
         const box = $('library'),
@@ -2049,7 +2644,9 @@
         const sameRole = role && fork.choices.every((c) => c.first?.role === role);
         const label = t(sameRole ? (role === 'user' ? 'prompt' : 'reply') : 'route');
         block.setAttribute('aria-label', label);
-        block.append(element('p', label));
+        const heading = element('p', label);
+        heading.prepend(icon('tree'));
+        block.append(heading);
         const snippets = Kit.captions(fork.choices);
         for (const [i, choice] of fork.choices.entries()) {
           const row = element('div', '', 'option'),
@@ -2067,7 +2664,7 @@
             if (selected) return;
             const y = block.getBoundingClientRect().top;
             path = choice.index;
-            display(true);
+            display(true, fork.at);
             const next = $('messages').querySelectorAll('.fork')[index];
             if (next) {
               $('reader').scrollTop += next.getBoundingClientRect().top - y;
@@ -2131,7 +2728,7 @@
         row.append(check, label, body);
         return row;
       }
-      function display(reset) {
+      function display(reset, forkStart) {
         const c = chats[active],
           box = $('messages');
         box.replaceChildren();
@@ -2170,7 +2767,7 @@
           }
           if (i < thread.length) box.append(messageRow(c, thread[i], i, query));
         }
-        update(reset);
+        update(reset, forkStart);
       }
       function showSelection(count) {
         const meter = $('meter');
@@ -2186,7 +2783,7 @@
           meter.append(progress);
         }
       }
-      function update(reset = true) {
+      function update(reset = true, forkStart) {
         const selected = Kit.selected(chats[active], thread),
           count = selected.length,
           excluded = thread.length - count;
@@ -2197,16 +2794,23 @@
         const stats = { replacements: 0 },
           terms = $('terms').value,
           notes = [];
+        reveal = null;
+        if (forkStart !== undefined) {
+          // The branch itself may start with an excluded message.
+          let pos = forkStart;
+          while (pos < thread.length && chats[active].excluded.has(thread[pos].id)) pos++;
+          if (pos < thread.length) reveal = { id: thread[pos].id };
+        }
         let reason = importStatus ? t(importStatus) : t('none');
         try {
-          pages = importStatus ? [] : Kit.split(Kit.mask(selected, terms, stats), budget);
+          pages = importStatus ? [] : Kit.split(Kit.mask(selected, terms, stats), budget, zh, reveal);
         } catch (e) {
           pages = [];
           reason = t(
             e.message === 'budget' ? 'bad' : e.message === 'tooManyTerms' ? 'tooManyTerms' : 'limit'
           );
         }
-        if (reset || page >= pages.length) page = 0;
+        if (reset || page >= pages.length) page = pages.length ? (reveal?.part ?? 0) : 0;
         const n = pages.length;
         showSelection(count);
         $('count').textContent = n
@@ -2242,11 +2846,30 @@
         $('pager').hidden = !n;
         turn();
       }
+      function previewAt(node, text) {
+        node.textContent = text;
+        node.scrollTop = 0;
+        if (
+          !text ||
+          reveal?.part !== page ||
+          !node.clientHeight ||
+          node.scrollHeight <= node.clientHeight
+        )
+          return;
+        const line = document.createRange();
+        line.setStart(node.firstChild, reveal.offset);
+        line.setEnd(node.firstChild, reveal.offset + 1);
+        node.scrollTop = Math.max(
+          0,
+          line.getBoundingClientRect().top - node.getBoundingClientRect().top - 24
+        );
+      }
       function turn() {
         const text = pages[page] || '',
           n = Kit.size(text);
-        $('reviewText').textContent = $('review').open ? text : '';
-        $('reviewText').scrollTop = 0;
+        $('live').hidden = !text || $('redactions').open;
+        previewAt($('liveText'), text);
+        previewAt($('reviewText'), $('review').open ? text : '');
         $('position').textContent = page + 1 + ' / ' + pages.length;
         const single = pages.length === 1;
         const part = single ? '' : $('position').textContent + ' · ';
@@ -2255,11 +2878,11 @@
         $('back').disabled = $('prev').disabled = !page;
         $('forward').disabled = $('next').disabled = page >= pages.length - 1;
       }
-      function replace(items, isDemo = false, stats = {}) {
+      function replace(items, isDemo = false, stats = {}, startPath = 0) {
         ++token;
         chats = items;
         active = items.length ? 0 : -1;
-        path = 0;
+        path = startPath;
         sample = isDemo;
         show = 100;
         importStatus = '';
@@ -2271,9 +2894,11 @@
         $('terms').value = '';
         $('redactions').open = false;
         $('review').close();
+        closeManual();
         closeDrawer();
         $('home').scrollTop = 0;
         $('home').hidden = !!items.length;
+        if (!items.length) $('sampleText').scrollTop = $('sampleText').scrollHeight;
         $('workspace').hidden = !items.length;
         document.body.classList.toggle('editing', !!items.length);
         notice('');
@@ -2287,6 +2912,7 @@
         const id = ++token,
           stats = {};
         $('review').close();
+        closeManual();
         notice('');
         importStatus = 'reading';
         showImport();
@@ -2312,8 +2938,100 @@
         closeDrawer();
       };
       $('browse').onclick = $('open').onclick = () => $('file').click();
-      $('exampleGPT').onclick = () => replace(samples('chatgpt'), 'chatgpt');
-      $('exampleClaude').onclick = () => replace(samples('claude'), 'claude');
+      // The examples use the same parsed paths and Markdown writer as imported files.
+      // Keep them separate from the user's chats, search, and redaction state.
+      let samplePath = 0;
+      function showExample() {
+        const kind = $('exampleKind').value;
+        const chat = samples(kind)[0];
+        const result = Kit.trace(chat, samplePath);
+        const fork = result.forks[0];
+        const [query, reply] = result.messages;
+        $('sampleQuery').textContent = query.text.split('\n')[0];
+        $('sampleReply').textContent = reply.text.trim().replace(/\s+/g, ' ');
+        const map = $('routes');
+        map.replaceChildren();
+        for (const choice of fork.choices) {
+          const index = choice.index;
+          const branch = Kit.branch(chat, index);
+          const route = element('label', '', 'route');
+          const radio = element('input');
+          radio.type = 'radio';
+          radio.name = 'branch';
+          radio.checked = samplePath === index;
+          radio.value = String(index);
+          radio.onchange = () => {
+            samplePath = index;
+            samplePreview(branch, fork.at);
+          };
+          const body = element('span', '', 'routeText');
+          body.append(
+            branch[fork.at].text,
+            element('code', branch[fork.at + 1].text.trim().replace(/\s+/g, ' ')),
+            icon('tick')
+          );
+          route.append(radio, body);
+          map.append(route);
+        }
+        samplePreview(result.messages, fork.at);
+      }
+      function samplePreview(messages, shared) {
+        const text = Kit.split(messages, 4000, zh)[0];
+        const view = $('sampleText');
+        const rows = text.split('\n');
+        const body = document.createDocumentFragment();
+        let message = 0;
+        rows.forEach((row, i) => {
+          if (i === rows.length - 1 && !row) return;
+          if (row.startsWith('## ')) message++;
+          const line = element('span', row + (i < rows.length - 1 ? '\n' : ''), 'line');
+          line.dataset.n = String(i + 1);
+          line.classList.toggle('heading', row.startsWith('#'));
+          line.classList.toggle('follow', message > shared && !!row.trim() && !row.startsWith('#'));
+          body.append(line);
+        });
+        view.replaceChildren(body);
+        // The final answer can be below the fold on a phone or in a long example.
+        view.scrollTop = view.scrollHeight;
+        const amount = Kit.size(text);
+        $('sampleStats').textContent = local(
+          number(messages.length, 'message') + ' · ' + number(amount, 'character'),
+          messages.length + ' 条消息 · ' + amount + ' 个字符'
+        );
+      }
+      $('exampleKind').onchange = () => {
+        samplePath = 0;
+        showExample();
+      };
+      $('editSample').onclick = () => {
+        const kind = $('exampleKind').value;
+        $('budget').value = $('budget').defaultValue;
+        replace(samples(kind), kind, {}, samplePath);
+      };
+      function closeManual() {
+        $('manual').close();
+        $('manualText').value = '';
+      }
+      $('done').onclick = closeManual;
+      $('manual').oncancel = closeManual;
+      function manualCopy(text) {
+        $('manualText').value = text;
+        $('manual').showModal();
+        $('manualText').focus();
+        $('manualText').select();
+      }
+      $('copySample').onclick = async () => {
+        const view = $('sampleText'),
+          text = view.textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+          if (!$('home').hidden) notice(t('copied'));
+        } catch {
+          if ($('home').hidden || text !== view.textContent) return;
+          manualCopy(text);
+        }
+      };
+      $('saveSample').onclick = () => saveParts([$('sampleText').textContent], 'example');
       $('file').onchange = (e) => {
         openFiles(e.target.files);
         e.target.value = '';
@@ -2368,6 +3086,9 @@
           target.querySelector('[aria-pressed=true]').focus({ preventScroll: true });
         }
       };
+      $('redactions').ontoggle = () => {
+        $('live').hidden = !pages.length || $('redactions').open;
+      };
       $('budget').oninput = $('terms').oninput = () => update();
       $('prev').onclick = $('back').onclick = () => {
         if (page > 0) {
@@ -2403,24 +3124,22 @@
           notice(t('copied'));
         } catch {
           if (text !== pages[page]) return;
-          review();
-          $('reviewText').focus();
-          getSelection().selectAllChildren($('reviewText'));
-          $('reviewStatus').textContent = t('manual');
+          manualCopy(text);
         }
       };
-      $('save').onclick = $('download').onclick = () => {
-        if (!pages.length) return;
-        const zip = pages.length > 1;
+      $('save').onclick = $('download').onclick = () => saveParts(pages);
+      function saveParts(parts, basename = 'chatbranchkit') {
+        if (!parts.length) return;
+        const zip = parts.length > 1;
         const blob = zip
-          ? Kit.pack(pages.map((p, i) => ['part-' + String(i + 1).padStart(5, '0') + '.md', p]))
-          : new Blob(pages, { type: 'text/markdown;charset=utf-8' });
+          ? Kit.pack(parts.map((p, i) => ['part-' + String(i + 1).padStart(5, '0') + '.md', p]))
+          : new Blob(parts, { type: 'text/markdown;charset=utf-8' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = 'chatbranchkit.' + (zip ? 'zip' : 'md');
+        a.download = basename + '.' + (zip ? 'zip' : 'md');
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-      };
+      }
       $('openLibrary').onclick = () => openDrawer('rail');
       $('openSettings').onclick = () => openDrawer('transfer');
       $('shut').onclick = closeDrawer;
@@ -2433,7 +3152,7 @@
       };
       small.addEventListener('change', closeDrawer);
       document.addEventListener('keydown', (e) => {
-        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        if (e.altKey || e.ctrlKey || e.metaKey || $('manual').open) return;
         if ($('review').open) {
           if (e.key === 'ArrowRight') $('forward').click();
           if (e.key === 'ArrowLeft') $('back').click();

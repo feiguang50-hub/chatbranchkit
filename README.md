@@ -4,15 +4,17 @@ Save one branch of a ChatGPT or Claude conversation as Markdown.
 
 [Open in browser](https://feiguang50-hub.github.io/chatbranchkit/) · [Download the offline version](https://github.com/feiguang50-hub/chatbranchkit/releases/latest/download/ChatBranchKit.html) · [简体中文](README.zh-CN.md)
 
-![Choosing between two follow-up questions in a CSV conversion chat](docs/preview.png)
+[![Three follow-ups about Git history beside the Markdown for the selected branch](docs/preview.png)](https://feiguang50-hub.github.io/chatbranchkit/)
+
+In the Git example, pick **Only the last three commits.** The preview replaces `git log --follow -- app.js` with `git log -3 -- app.js`. **Edit example** opens the same branch in the editor.
 
 ## Export a conversation
 
 1. Drop a [ChatGPT](https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data) or [Claude](https://support.claude.com/en/articles/9450526-export-your-claude-data) export ZIP onto the page. If you already extracted the numbered conversation JSON files, open them together.
 2. Pick a chat. Select a question or reply at each fork. Uncheck any messages to leave out. Selections persist as you switch branches. **Select all** affects only the current branch.
-3. Use **Preview** to check the Markdown, then save it. Conversations longer than the character limit download as a ZIP of numbered parts.
+3. Use **Preview** to check the Markdown, then save it. Conversations longer than the character limit download as a ZIP of numbered parts. When you switch branches, the preview jumps to the part containing the first selected message after the fork.
 
-To try this with sample data, open `chatgpt.json`, press `/`, search for `warehouse` and press Enter. This opens the other branch at the first match. On a phone, use the top-left menu to search and **Export** to preview.
+Press `/` to search across branches. Enter opens the first match. On a phone, use the top-left menu to search and **Export** to preview.
 
 ## Redact text
 

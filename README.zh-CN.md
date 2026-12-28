@@ -4,15 +4,17 @@
 
 [打开网页版](https://feiguang50-hub.github.io/chatbranchkit/) · [下载离线版](https://github.com/feiguang50-hub/chatbranchkit/releases/latest/download/ChatBranchKit.html) · [English](README.md)
 
-![从 CSV 转 JSON 的两种追问中选择一条导出](docs/preview-zh.png)
+[![左侧是关于 Git 提交记录的三条追问，右侧是所选分支的 Markdown](docs/preview-zh.png)](https://feiguang50-hub.github.io/chatbranchkit/)
+
+在首页选「只看最近三次提交」，预览里的命令就会从 `git log --follow -- app.js` 变成 `git log -3 -- app.js`。点「编辑示例」可在这条分支上继续勾选消息。
 
 ## 导出对话
 
 1. 把 [ChatGPT](https://help.openai.com/zh-hans-cn/articles/7260999-exporting-your-chatgpt-history-and-data) 或 [Claude](https://support.claude.com/en/articles/9450526-export-your-claude-data) 导出的 ZIP 拖到页面上。已经解压的多个对话 JSON 可以一起选。
 2. 打开对话，在分叉处选择问题或回答，取消勾选不需要的消息。切换分支时会保留勾选状态。“全选”只影响当前分支。
-3. 点“预览”核对内容，再保存 Markdown。超过每段字符上限时，程序会把各段按顺序编号，打包为 ZIP。
+3. 点“预览”核对内容，再保存 Markdown。超过每段字符上限时，程序会把各段按顺序编号，打包为 ZIP。切换分支后，预览会跳到分叉后第一条已勾选消息所在的段落。
 
-没有导出文件时可以打开示例 `chatgpt.json`。按 `/` 搜索 `warehouse`，按回车就能跳到另一条分支。手机上从左上角菜单搜索，点右上角“导出”查看预览。
+按 `/` 可以搜索所有分支，按回车跳到第一个匹配项。手机上从左上角菜单搜索，点「导出」查看预览。
 
 ## 隐藏文字
 
