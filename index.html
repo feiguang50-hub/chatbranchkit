@@ -10,1040 +10,969 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       name="description"
-      content="Select a path through a ChatGPT or Claude export, omit private messages and save the conversation as Markdown. All processing stays in your browser."
+      content="Open a ChatGPT or Claude export and save a conversation branch as Markdown."
     />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%23b93d17'/%3E%3Cg stroke='%23fffdf9' stroke-width='2.5' fill='none'%3E%3Cpath d='M10 24V13m0 5h6c6 0 10-3 10-7'/%3E%3Ccircle cx='10' cy='27' r='3.5'/%3E%3Ccircle cx='10' cy='9' r='3.5'/%3E%3Ccircle cx='26' cy='8' r='3.5'/%3E%3C/g%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%23202020'/%3E%3Cg stroke='%23ffffff' stroke-width='2.5' fill='none'%3E%3Cpath d='M10 24V13m0 5h6c6 0 10-3 10-7'/%3E%3Ccircle cx='10' cy='27' r='3.5'/%3E%3Ccircle cx='10' cy='9' r='3.5'/%3E%3Ccircle cx='26' cy='8' r='3.5'/%3E%3C/g%3E%3C/svg%3E"
     />
-    <title>ChatBranchKit · Offline conversation transfer</title>
+    <title>ChatBranchKit</title>
     <style>
       :root {
-        color-scheme: light;
-        --paper: #fffefa;
-        --sidebar: #f6f4ef;
-        --inspector: #faf8f3;
-        --ink: #201e1a;
-        --muted: #625e57;
-        --line: #c8c2b9;
-        --hairline: #dedbd4;
-        --accent: #b53b16;
-        --wash: #fbe9dd;
-        --serif: Georgia, 'Times New Roman', 'Songti SC', 'Noto Serif CJK SC', serif;
-        --sans: 'Segoe UI', system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-        --body: clamp(17px, 1.63vw, 25px);
-        --ui: clamp(16px, 1.5vw, 23px);
-        --small: clamp(14px, 1.3vw, 20px);
-        --space: clamp(16px, 1.4vw, 22px);
-        --control: clamp(41px, 3.25vw, 52px);
-        --gap: clamp(18px, 1.9vw, 30px);
-        --col: clamp(245px, 21.5vw, 365px);
-        --right: clamp(292px, 25.4vw, 414px);
+        color-scheme: light dark;
+        --paper: #fff;
+        --canvas: #f8f8f8;
+        --shade: #f1f1f1;
+        --selected: #e9e9e9;
+        --line: #c9c9c9;
+        --edge: #e3e3e3;
+        --ink: #191919;
+        --muted: #626262;
+        --warn: #962323;
+        --code: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+        font:
+          14px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          'PingFang SC',
+          'Microsoft YaHei UI',
+          sans-serif;
+        background: var(--paper);
+        color: var(--ink);
+        accent-color: var(--ink);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #191919;
+          --canvas: #151515;
+          --shade: #252525;
+          --selected: #303030;
+          --line: #505050;
+          --edge: #363636;
+          --ink: #f3f3f3;
+          --muted: #aeaeae;
+          --warn: #ffaaaa;
+        }
       }
       * {
         box-sizing: border-box;
       }
-      body {
-        margin: 0;
-        color: var(--ink);
-        background: var(--paper);
-        font: var(--ui) / 1.4 var(--serif);
+      [hidden] {
+        display: none !important;
       }
       h1,
       h2,
       p,
-      pre {
+      pre,
+      body {
         margin: 0;
       }
-      [hidden] {
-        display: none !important;
+      body {
+        height: 100vh;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      body > svg {
+        height: 0;
+        width: 0;
+      }
+      svg {
+        display: block;
+        flex: none;
+        width: 17px;
+        height: 17px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
       }
       button,
+      a,
       input,
-      textarea {
-        min-width: 0;
+      textarea,
+      dialog {
         font: inherit;
         color: inherit;
-        border: 1px solid #ada69c;
-        background: transparent;
-        border-radius: 6px;
       }
-      button,
-      label,
+      label:has(input[type='checkbox']),
+      input[type='checkbox'],
       summary,
-      footer > span,
-      .meta > span {
-        display: flex;
-        align-items: center;
-        gap: 0.6em;
-      }
       button {
         cursor: pointer;
-        min-height: var(--control);
-        justify-content: center;
-        padding: 0.31em 0.65em;
       }
-      button:hover {
-        background: #ebe7df;
+      input[type='checkbox'] {
+        width: 15px;
+        height: 15px;
+        margin: 0;
+        flex: none;
+      }
+      input:not([type='checkbox']),
+      textarea {
+        min-width: 0;
+        border-radius: 5px;
+        border: 1px solid var(--line);
+        padding: 7px 9px;
+        background: var(--paper);
+      }
+      button,
+      a,
+      summary {
+        touch-action: manipulation;
+      }
+      button,
+      .pick {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 7px 12px;
+        min-height: 36px;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        font-weight: 500;
+        line-height: 1.4;
+      }
+      .bare,
+      .link {
+        background: transparent;
+        border-color: transparent;
+      }
+      .primary,
+      .pick {
+        background: var(--ink);
+        color: var(--paper);
+        border-color: var(--ink);
+      }
+      :focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 2px;
       }
       button:disabled {
-        opacity: 0.44;
+        opacity: 0.48;
         cursor: default;
       }
-      button.bare,
-      button.link {
-        padding: 0;
-        min-height: 0;
-        border: 0;
-        background: transparent;
+      button:enabled:active {
+        background: var(--selected);
       }
-      .bare:hover,
-      .link {
-        color: var(--accent);
+      .primary:enabled:active {
+        background: var(--muted);
       }
       .link {
         text-decoration: underline;
         text-underline-offset: 3px;
+        padding: 2px 1px;
+        min-height: 28px;
       }
-      input,
-      textarea {
-        background: var(--paper);
-        padding: 0.37em 0.6em;
-        width: 100%;
+      @media (hover: hover) {
+        button:enabled:hover {
+          background-color: var(--shade);
+        }
+        .primary:enabled:hover,
+        #browse:hover .pick {
+          background: color-mix(in srgb, var(--ink) 84%, var(--paper));
+        }
+        button:enabled:hover,
+        a:hover {
+          text-decoration-color: currentColor;
+        }
       }
-      input:invalid {
-        border-color: #a5391f;
+      h1,
+      h2,
+      strong {
+        font-weight: 600;
       }
-      :focus-visible {
-        outline: 3px solid #cd603d;
-        outline-offset: 2px;
+      h2 {
+        font-size: 14px;
       }
-      ::selection {
-        color: #341b0f;
-        background: #ffdda8;
-      }
-      svg {
-        flex: none;
-        width: 1.16em;
-        height: 1.16em;
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 1.7;
-        stroke-linejoin: round;
-        stroke-linecap: round;
-      }
-      input[type='checkbox'] {
-        flex: none;
-        margin: 0;
-        appearance: none;
-        width: 1em;
-        height: 1em;
-        padding: 0;
-        border-radius: 0.18em;
-        border: 1.6px solid currentColor;
-        display: grid;
-        place-items: center;
-        cursor: pointer;
-      }
-      input[type='checkbox']:checked,
-      input[type='checkbox']:indeterminate {
-        background: var(--accent);
-        border-color: var(--accent);
-      }
-      input[type='checkbox']:checked:after {
-        content: '';
-        width: 0.23em;
-        height: 0.5em;
-        transform: translateY(-0.07em) rotate(45deg);
-        border: solid white;
-        border-width: 0 2px 2px 0;
-      }
-      input[type='checkbox']:indeterminate:after {
-        content: '';
-        width: 0.55em;
-        height: 2px;
-        background: white;
-      }
-      label:has(input[type='checkbox']),
+      #bar,
+      .brand,
+      #webTools,
+      #webTools a,
+      .local,
+      .meta,
+      .meta > span,
+      .meta label,
+      #byline,
+      .search,
+      .pair,
+      .row,
+      #pager,
       summary {
-        cursor: pointer;
+        display: flex;
+        align-items: center;
       }
-      .dark,
-      .primary {
-        color: #fffdf9;
-        border: 0;
-        font-weight: bold;
+      #bar {
+        flex: none;
+        min-height: 54px;
+        border-bottom: 1px solid var(--edge);
+        padding: 0 21px;
+        gap: 18px;
       }
-      .dark {
-        background: #25221e;
+      .brand {
+        margin-right: auto;
+        gap: 9px;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -0.35px;
       }
-      .dark:hover {
-        background: #403a33;
+      .brand svg {
+        width: 21px;
+        height: 23px;
+        stroke-width: 2.6;
       }
-      .primary {
-        background: var(--accent);
+      #webTools {
+        gap: 22px;
       }
-      .primary:hover {
-        background: #942d0e;
+      #webTools a,
+      #lang {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 500;
       }
-      .compact {
+      #webTools a {
+        gap: 3px;
+        min-height: 38px;
+      }
+      #webTools svg {
+        width: 12px;
+        height: 12px;
+      }
+      #webTools a:hover,
+      #lang:hover {
+        color: var(--ink);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      #lang {
+        padding: 5px;
+        min-width: 38px;
+      }
+      #openLibrary,
+      #openSettings {
         display: none;
       }
-      main {
-        display: grid;
-        grid-template-columns: var(--col) minmax(0, 1fr) var(--right);
-        height: 100vh;
-        height: 100dvh;
-      }
-      aside,
-      article {
+
+      /* File picker */
+      #home {
+        flex: 1;
         overflow: auto;
-        min-width: 0;
-        overscroll-behavior: contain;
-        scrollbar-width: thin;
-        scrollbar-color: #cdc5b9 transparent;
+        display: flex;
+        padding: clamp(28px, 7vh, 72px) 24px clamp(32px, 14vh, 152px);
       }
-      aside {
+      .chooser {
+        width: min(100%, 520px);
+        margin: auto;
+      }
+      #homeTitle {
+        font-size: 23px;
+        line-height: 1.4;
+        margin-bottom: 20px;
+        letter-spacing: -0.4px;
+      }
+      #browse {
+        background: var(--canvas);
+        width: 100%;
+        flex-direction: column;
+        border: 1px dashed var(--line);
+        border-radius: 9px;
+        padding: 30px 14px 32px;
+        gap: 4px;
+      }
+      #browse:hover,
+      #browse:focus-visible {
+        border-color: var(--muted);
+      }
+      .folder {
+        width: 72px;
+        height: 58px;
+        margin-bottom: 12px;
+        stroke-width: 1.55;
+      }
+      #browse strong {
+        font-size: 16px;
+        font-weight: 500;
+      }
+      #formats {
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 400;
+      }
+      .pick {
+        margin-top: 16px;
+        padding: 8px 22px;
+        min-height: 38px;
+      }
+      .examples {
+        margin: 30px 0 26px;
+      }
+      .examples h2 {
+        font-size: 13px;
+        color: var(--muted);
+        padding-bottom: 9px;
+        border-bottom: 1px solid var(--edge);
+      }
+      .examples button {
+        width: 100%;
+        min-height: 48px;
+        text-align: start;
+        padding: 10px 4px;
+        gap: 12px;
+        border: none;
+        border-bottom: 1px solid var(--edge);
+        border-radius: 0;
+      }
+      .examples button > span {
+        flex: auto;
+        font: 14px var(--code);
+      }
+      .examples button > svg {
+        width: 19px;
+        height: 19px;
+        color: var(--muted);
+      }
+      .examples small {
+        font-size: 13px;
+        font-weight: 400;
+        color: var(--muted);
+      }
+      .examples button > .go {
+        transform: rotate(-90deg);
+        width: 15px;
+        height: 15px;
+      }
+      .local {
+        gap: 6px;
+        color: var(--muted);
+        font-size: 13px;
+        justify-content: center;
+      }
+      .local svg {
+        width: 14px;
+        height: 14px;
+      }
+      #homeIssue,
+      #importIssue,
+      #warn,
+      .attention {
+        color: var(--warn);
+        font-size: 13px;
+        overflow-wrap: anywhere;
+      }
+      #homeIssue {
+        margin-top: 14px;
+      }
+      #importIssue {
+        margin: 12px 0 0;
+      }
+
+      /* Conversation list */
+      #workspace {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: clamp(222px, 20vw, 282px) minmax(0, 1fr) clamp(260px, 22vw, 300px);
+      }
+      #rail,
+      #transfer,
+      #reader {
+        min-width: 0;
+        min-height: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+      }
+      #rail,
+      #transfer {
         display: flex;
         flex-direction: column;
       }
-      aside > * {
-        flex-shrink: 0;
-      }
-      .note,
-      #notice,
-      #warn,
-      #importIssue,
-      .attention {
-        font: clamp(14px, 1.03vw, 17px) / 1.5 var(--sans);
-      }
-      #warn,
-      #importIssue,
-      .attention {
-        padding: 10px 12px;
-        color: #743013;
-        background: #fce8d9;
-        border-left: 3px solid var(--accent);
-      }
-      #resume {
-        margin-top: 0.5em;
-      }
-
-      /* Library */
       #rail {
-        background: var(--sidebar);
-        border-right: 1px solid var(--hairline);
-        padding: 0 var(--space);
+        padding: 20px 14px 12px;
+        background: var(--canvas);
+        border-right: 1px solid var(--edge);
       }
-      .brand {
-        display: flex;
-        align-items: center;
-        gap: 0.48em;
-        min-height: clamp(78px, 6.59vw, 102px);
-        font: 700 clamp(23px, 2.04vw, 33px) / 1 var(--sans);
-        letter-spacing: -0.04em;
-        padding-bottom: 0.25em;
+      #rail > *:not(#library),
+      #transfer > * {
+        flex: none;
       }
-      .brand svg {
-        width: 1.46em;
-        height: 1.6em;
-        color: var(--accent);
-        stroke-width: 2.1;
+      #open,
+      #clear {
+        justify-content: flex-start;
       }
-      #open {
-        width: 100%;
-        margin-bottom: var(--space);
-        gap: 0.9em;
-      }
-      #open svg {
-        width: 1.3em;
-        height: 1.3em;
+      #clear {
+        color: var(--muted);
+        margin-top: 10px;
+        font-size: 13px;
       }
       .search {
-        position: relative;
+        margin-top: 12px;
+        background: var(--paper);
+        color: var(--muted);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 0 9px;
+        gap: 7px;
       }
-      .search svg {
-        position: absolute;
-        left: 0.6em;
+      .search:focus-within {
+        outline: 1px solid var(--ink);
+        border-color: var(--ink);
       }
-      .search input {
-        height: var(--control);
-        padding-left: 2.25em;
-        padding-right: 1.66em;
-        background: #fffcf6a6;
+      .search #query {
+        flex: 1;
+        color: var(--ink);
+        padding: 0;
+        outline: none;
+        min-height: 35px;
+        border: none;
       }
-      .search input:focus {
-        padding-right: 0.55em;
-      }
-      .search input::placeholder {
+      #query::placeholder {
         color: var(--muted);
         opacity: 1;
       }
-      .search kbd {
-        position: absolute;
-        right: 0.76em;
-        font: inherit;
-        pointer-events: none;
+      kbd {
+        font: 12px var(--code);
+        border: 1px solid var(--edge);
+        border-radius: 4px;
+        padding: 1px 5px;
       }
-      .search:focus-within kbd,
-      .search:has(input:not(:placeholder-shown)) kbd {
+      .search:focus-within kbd {
         display: none;
       }
       #collection {
-        letter-spacing: 0.15em;
-        text-transform: uppercase;
+        margin: 26px 8px 8px;
+        font-size: 12px;
+        font-weight: 500;
         color: var(--muted);
-        font: 600 clamp(11px, 1.03vw, 16px) / 1.2 var(--sans);
-        margin: 1.95em 0.2em 0.8em;
-        padding-bottom: 0.56em;
-        border-bottom: 1px solid var(--line);
       }
       #library {
-        min-height: 7em;
-        overflow: auto;
-        margin: 0 -0.4em;
         flex: 1;
-        scrollbar-width: thin;
-        padding-bottom: 1em;
+        min-height: 100px;
+        overflow: auto;
+        padding: 4px;
+        margin: -4px;
       }
       .chat {
-        display: block;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
         width: 100%;
-        text-align: left;
-        border: 0;
-        border-radius: 0;
-        padding: 0.5em 0.68em;
-        position: relative;
+        align-items: stretch;
+        text-align: start;
+        min-height: 60px;
+        border: none;
+        background: transparent;
+        padding: 10px;
+        margin: 0 0 3px;
       }
-      .chat + .chat:before {
-        content: '';
-        height: 1px;
-        position: absolute;
-        left: 0.55em;
-        right: 0.55em;
-        top: 0;
-        background: var(--hairline);
-      }
-      .chat[aria-pressed='true'] {
-        background: #f8e1d3;
-        border-radius: 8px;
-      }
-      .chat[aria-pressed='true']:before,
-      .chat[aria-pressed='true'] + .chat:before {
-        display: none;
-      }
-      .chat:focus-visible {
-        outline-offset: -3px;
+      .chat strong,
+      .excerpt {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
       }
       .chat strong {
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        font-size: 1.09em;
-        line-height: 1.08;
-        overflow-wrap: anywhere;
-        letter-spacing: -0.015em;
+        font-weight: 500;
       }
-      .chat .excerpt {
-        display: -webkit-box;
-        margin-top: 0.35em;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        overflow-wrap: anywhere;
-        white-space: normal;
-        color: #524e48;
-        font-size: 0.94em;
-        line-height: 1.35;
+      .chat small,
+      .excerpt {
+        color: var(--muted);
+        font-weight: 400;
+        font-size: 12px;
       }
-      .chat small {
-        display: block;
-        color: #524e48;
-        margin-top: 0.16em;
-        font-size: 0.83em;
-        line-height: 1.35;
+      .chat[aria-pressed='true'],
+      .chat[aria-pressed='true']:enabled:hover {
+        background: var(--selected);
       }
-      #library .note {
-        padding: 0 0.4em;
+      .chat[aria-pressed='true'] strong {
+        font-weight: 600;
+      }
+      mark {
+        background: var(--ink);
+        color: var(--paper);
       }
       #more {
-        margin: 0.5em auto;
-      }
-      #clear {
-        align-self: flex-start;
-        margin: 0.65em 0.2em 1em;
-        font-size: 0.94em;
-        min-height: 2em;
-      }
-      #restore {
-        margin: 0 auto 1em 0;
-      }
-      footer {
-        display: flex;
-        justify-content: space-between;
-        border-top: 1px solid #bdb5a9;
-        min-height: clamp(52px, 4.8vw, 74px);
-        padding: 0 0.2em;
-        color: #4a4842;
-        font-size: 0.94em;
-        align-items: center;
-      }
-      #webTools {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        gap: 4px 12px;
-        margin: 0 0.2em 0.85em;
-        font-size: 0.9em;
-      }
-      #webTools a {
-        color: var(--accent);
-        text-decoration: none;
-        padding: 0.35em 0;
-        text-underline-offset: 0.2em;
-      }
-      #webTools a:hover,
-      #webTools a:focus-visible {
-        text-decoration: underline;
-      }
-      #lang {
-        color: var(--ink);
-        font-family: var(--serif);
-        min-height: 36px;
-      }
-      #lang:hover {
-        color: var(--accent);
-      }
-      #importIssue {
-        margin-bottom: 12px;
+        width: 100%;
       }
 
-      /* The reading column */
-      article {
-        padding: clamp(18px, 1.5vw, 24px) clamp(22px, 2.1vw, 38px) 12dvh;
+      /* Current branch */
+      #reader {
+        padding: clamp(23px, 2.4vw, 36px) clamp(24px, 3.8vw, 64px) 80px;
       }
-      article > * {
-        max-width: 900px;
+      #reader > * {
+        max-width: 760px;
         margin-inline: auto;
       }
+      .meta,
+      #byline,
+      .note {
+        font-size: 13px;
+        color: var(--muted);
+      }
       .meta {
-        display: flex;
-        align-items: center;
         justify-content: space-between;
-        gap: 1em;
-        color: #48433d;
       }
-      .meta > span {
-        flex-wrap: wrap;
-        gap: 0.38em;
-      }
-      .meta > span svg {
-        width: 1.04em;
+      .meta > span,
+      .meta label {
+        gap: 7px;
       }
       .meta i {
         font-style: normal;
-        margin: 0 0.38em;
+        color: var(--line);
       }
-      .meta label {
-        color: #2d2823;
-        white-space: nowrap;
-      }
-      h1 {
-        font-size: clamp(32px, 3.62vw, 58px);
-        line-height: 1.16;
-        letter-spacing: -0.038em;
-        margin-top: 0.64em;
+      #title {
+        font-size: clamp(22px, 2.2vw, 28px);
+        line-height: 1.3;
+        letter-spacing: -0.4px;
         overflow-wrap: anywhere;
-        text-wrap: balance;
+        margin: 19px auto 6px;
       }
       #byline {
-        display: flex;
-        align-items: center;
-        gap: 0.7em;
-        color: #57524c;
-        margin-top: 0.26em;
-        border-bottom: 1px solid #bcb5ab;
-        padding-bottom: 0.92em;
+        gap: 14px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--edge);
       }
-      #jump:before {
-        content: '·';
-        color: #57524c;
-      }
-      #jump:hover {
+      #jump {
+        color: var(--ink);
         text-decoration: underline;
-        text-underline-offset: 4px;
+        text-underline-offset: 3px;
+        min-height: 24px;
+        font-weight: 400;
+        padding: 0 3px;
       }
       #warn {
-        margin-top: 0.7em;
-      }
-      #messages {
-        font-size: var(--body);
-        line-height: 1.38;
-        overflow-wrap: anywhere;
+        margin-block: 16px;
       }
       .msg {
         display: grid;
-        grid-template-columns: 1em minmax(0, 1fr);
-        column-gap: 1.09em;
-        align-items: start;
-        row-gap: 0.27em;
-        margin-top: 1.45em;
-        padding-inline: 0.14em;
+        grid-template-columns: 17px minmax(0, 1fr);
+        column-gap: 12px;
+        row-gap: 8px;
+        padding: 21px 0;
       }
-      .msg label {
-        display: flex;
-        gap: 0.75em;
-        align-items: baseline;
-        flex-wrap: wrap;
-        cursor: pointer;
-        justify-self: start;
-        line-height: 1.16;
-      }
-      .msg strong {
-        font: 690 0.96em/1.17 var(--sans);
-        letter-spacing: -0.03em;
+      .msg + .msg {
+        border-top: 1px solid var(--edge);
       }
       .msg input {
-        margin-top: 0.15em;
+        margin-top: 3px;
       }
-      .msg .body {
-        grid-column: 2;
-        white-space: pre-wrap;
+      .msg label {
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        justify-self: start;
       }
-      .msg input:checked + label small {
-        display: none;
-      }
-      .msg input:not(:checked) ~ .body,
       .msg small {
-        color: #6b645c;
-        font-style: italic;
+        display: none;
+        color: var(--muted);
+        font-size: 12px;
       }
-      .msg code {
+      .body {
+        grid-column: 2;
+        font-size: 15px;
+        line-height: 1.65;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        tab-size: 4;
+      }
+      .body code {
         display: block;
-        margin-top: 1.12em;
-        padding-left: 1.15em;
-        border-left: 2px solid #c8c2b9;
-        font:
-          0.79em/1.54 Consolas,
-          monospace;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font: 14px/1.6 var(--code);
+        background: var(--canvas);
+        padding: 10px 14px;
+        border-radius: 5px;
       }
-      mark {
-        background: #f6da91;
-        color: inherit;
-        border-radius: 2px;
+      .body code:not(:first-child) {
+        margin-top: 12px;
+      }
+      .msg input:not(:checked) ~ * {
+        color: var(--muted);
+      }
+      .msg input:not(:checked) + label small {
+        display: inline;
       }
       .fork {
-        margin: 0.7em 0 0 1.77em;
-        padding: 0.3em 0 0.1em;
-        position: relative;
+        margin: 0 0 0 29px;
+        padding: 3px 0 3px 14px;
+        border-left: 2px solid var(--line);
+        scroll-margin-top: 20px;
       }
-      .fork:before {
-        content: '';
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 2px;
-        background: var(--accent);
-        height: 2.7em;
-      }
-      .fork > p {
-        font-style: italic;
-        color: #5e574f;
-        font-size: 0.9em;
-        margin: 0.15em 0 0.75em 1.6em;
-      }
-      .option {
-        padding: 0.19em 0 0.19em 2.55em;
-        position: relative;
-      }
-      .option:before {
-        content: '';
-        position: absolute;
-        top: -0.3em;
-        left: 0;
-        bottom: 50%;
-        width: 1.72em;
-        border-left: 2px solid var(--accent);
-        border-bottom: 2px solid var(--accent);
-        border-bottom-left-radius: 0.34em;
-      }
-      .option:not(:last-child):after {
-        content: '';
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        left: 0;
-        width: 2px;
-        background: var(--accent);
+      .fork p {
+        font-size: 12px;
+        margin: 0 0 8px 2px;
+        color: var(--muted);
       }
       .option button {
-        font: inherit;
-        display: flex;
-        text-align: left;
-        justify-content: space-between;
         width: 100%;
-        padding: 0.25em 0.62em;
-        border: 0;
-        min-height: 1.92em;
-        line-height: 1.35;
-      }
-      .option button:before {
-        content: '';
-        position: absolute;
-        left: 1.34em;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 0.62em;
-        height: 0.62em;
-        border: 2px solid var(--accent);
-        border-radius: 50%;
-        background: var(--paper);
-      }
-      .option button[aria-pressed='true'] {
-        background: var(--wash);
-      }
-      .option button[aria-pressed='true']:before {
-        background: var(--accent);
-      }
-      .option svg {
-        width: 1em;
-        height: 1em;
-        color: var(--accent);
-        stroke-width: 2.2;
+        text-align: start;
+        padding: 7px 12px;
+        gap: 12px;
+        border: 1px solid transparent;
+        background: transparent;
+        justify-content: space-between;
+        font-weight: 400;
       }
       .option span {
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
+        overflow-wrap: anywhere;
+        white-space: normal;
       }
-      .option button:hover span,
-      .option button:focus-visible span {
-        -webkit-line-clamp: unset;
+      .option [aria-pressed='true'],
+      .option [aria-pressed='true']:enabled:hover {
+        background: var(--shade);
+        font-weight: 500;
       }
-      #messages > .note {
-        margin-top: 1em;
+      .option [aria-pressed='false'] {
+        color: var(--muted);
       }
 
-      /* Export inspector */
+      /* Export settings and preview */
       #transfer {
-        background: var(--inspector);
-        padding: clamp(24px, 3.24vw, 52px) clamp(18px, 1.74vw, 30px);
-        border-left: 1px solid var(--hairline);
+        border-left: 1px solid var(--edge);
+        padding: 24px 20px;
       }
-      #transfer h2 {
-        font-size: 1.8em;
-        line-height: 1.13;
-        letter-spacing: -0.045em;
-        border-bottom: 1px solid #b7afa6;
-        padding-bottom: 0.57em;
+      #transfer > h2,
+      #reviewTitle {
+        font-size: 17px;
       }
-      #transfer section,
-      #transfer details {
-        border-bottom: 1px solid var(--line);
-        padding: var(--gap) 0;
+      .selection {
+        padding: 18px 0;
       }
-      .selection strong {
-        font-size: 1.13em;
-        line-height: 1.1;
-        letter-spacing: -0.02em;
+      #count {
+        font-size: 14px;
+        font-weight: 400;
       }
       #meter {
         display: flex;
-        gap: 2px;
-        border-radius: 2px;
-        overflow: hidden;
-        height: 0.34em;
-        background: #d1ccc4;
-        margin-top: 0.59em;
+        height: 4px;
+        background: var(--edge);
+        margin-top: 10px;
+        gap: 3px;
       }
       #meter.segmented {
         background: transparent;
       }
       #meter i {
-        display: block;
-        height: 100%;
-        border-radius: 1px;
-        background: var(--accent);
+        background: var(--ink);
       }
-      #meter.segmented i {
+      .segmented i {
         flex: 1;
       }
-      #meter.segmented i.off {
-        background: #d1ccc4;
+      #meter i.off {
+        background: var(--edge);
       }
       #audit {
-        margin-top: 0.45em;
-        color: #5a554f;
+        font-size: 13px;
+        margin-top: 12px;
       }
-      #audit.attention {
-        color: #8a381b;
+      #redactions {
+        border-block: 1px solid var(--edge);
       }
-      #redactions summary {
+      summary {
+        cursor: pointer;
         list-style: none;
-        font-size: 1.05em;
+        gap: 8px;
+        padding: 15px 0;
       }
-      #redactions summary:hover {
-        color: var(--accent);
-      }
-      #redactions summary::-webkit-details-marker {
+      summary::-webkit-details-marker {
         display: none;
       }
-      #redactions .chevron {
+      .chevron {
         margin-left: auto;
-        width: 0.95em;
       }
       #redactions[open] .chevron {
         transform: rotate(180deg);
       }
       #terms {
+        display: block;
+        width: 100%;
+        min-height: 80px;
         resize: vertical;
-        font-family: var(--sans);
-        font-size: 0.8em;
+        font: 13px/1.5 var(--code);
+        margin: 10px 0 16px;
       }
-      #redactions .note {
-        color: var(--muted);
-        margin: 1em 0 0.7em;
-      }
-      .limit label {
-        margin-bottom: 0.55em;
+      .limit {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 18px;
       }
       #budget {
-        height: var(--control);
+        width: 94px;
         font-variant-numeric: tabular-nums;
       }
       #pager {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.4em;
+        font-size: 13px;
+        min-height: 36px;
+        gap: 8px;
+        justify-content: center;
+        margin: 12px 0;
         color: var(--muted);
-        margin: var(--space) 0 2em;
       }
       #pageLabel {
-        font-size: 0.94em;
-        font-variant-numeric: tabular-nums;
+        text-align: center;
+        flex: 1;
         overflow-wrap: anywhere;
       }
+      #pager button,
+      #review .pair button {
+        padding: 4px 8px;
+        min-width: 32px;
+        min-height: 32px;
+        color: var(--ink);
+      }
       .actions {
-        margin-top: auto;
+        padding-top: 14px;
+      }
+      .actions button {
+        min-height: 39px;
       }
       #save {
         width: 100%;
-        font-size: 0.94em;
-        min-height: calc(var(--control) * 1.14);
-        gap: 0.55em;
-        padding-inline: 0.35em;
-      }
-      #save span {
-        white-space: nowrap;
       }
       .pair {
-        display: flex;
-        align-items: center;
-        gap: 0.7em;
+        gap: 9px;
       }
       .actions .pair {
-        margin-top: 0.65em;
+        margin-top: 10px;
       }
       .actions .pair button {
-        flex: 1 0 0;
-        white-space: nowrap;
-        padding-inline: 0.25em;
-        font-size: 0.96em;
-        gap: 0.43em;
-      }
-      #drop {
-        display: none;
-      }
-      .drag #drop {
-        position: fixed;
-        inset: 8px;
-        z-index: 6;
-        display: grid;
-        place-items: center;
-        padding: 1em;
-        text-align: center;
-        color: var(--accent);
-        background: #fffaf1f2;
-        border: 2px dashed var(--accent);
-        pointer-events: none;
-      }
-      #notice {
-        position: fixed;
-        bottom: 24px;
-        left: 50%;
-        transform: translateX(-50%);
-        color: white;
-        background: #302e29;
-        border-radius: 7px;
-        padding: 10px 16px;
-        max-width: 90%;
-        width: max-content;
-        z-index: 2;
+        flex: 1;
+        padding-inline: 6px;
       }
       dialog {
-        color: inherit;
         background: var(--paper);
-        border: 0;
-        padding: 0;
+        border: 1px solid var(--edge);
+        padding: 20px;
+        border-radius: 10px;
       }
       dialog::backdrop {
-        background: #261b1459;
+        background: rgb(0 0 0 / 0.36);
       }
       #review {
-        width: min(820px, 96vw);
-        border-radius: 10px;
-        box-shadow: 0 20px 90px #1c130c40;
-        font-size: clamp(16px, 1.2vw, 20px);
+        width: min(760px, 94vw);
+        height: min(780px, 92dvh);
+        max-height: 96dvh;
       }
-      #review .row {
+      #review[open] {
         display: flex;
-        align-items: center;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .row {
         justify-content: space-between;
-        gap: 0.8em;
-        padding: 1em 1.3em;
+        gap: 12px;
         flex-wrap: wrap;
       }
-      #reviewText {
-        padding: 1.6em;
-        background: var(--sidebar);
-        border-block: 1px solid var(--line);
-        font:
-          clamp(13px, 1.08vw, 18px) / 1.6 Consolas,
-          monospace;
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-        height: 55dvh;
-        overflow: auto;
-      }
       #reviewStatus {
-        padding: 0 1.3em 1em;
-        color: var(--muted);
+        font-size: 13px;
       }
       #reviewStatus:empty {
         display: none;
       }
+      #reviewText {
+        flex: 1;
+        overflow: auto;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        background: var(--canvas);
+        border: 1px solid var(--edge);
+        border-radius: 5px;
+        padding: 18px;
+        font: 14px/1.6 var(--code);
+      }
+      #position {
+        font-variant-numeric: tabular-nums;
+        font-size: 13px;
+      }
+      #notice {
+        position: fixed;
+        z-index: 3;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 9px 18px;
+        border-radius: 6px;
+        color: var(--paper);
+        background: var(--ink);
+      }
+      #drop {
+        display: none;
+        pointer-events: none;
+      }
+      .drag #drop {
+        display: grid;
+        place-items: center;
+        position: fixed;
+        inset: 12px;
+        border: 2px dashed var(--ink);
+        z-index: 4;
+        background: var(--paper);
+        opacity: 0.96;
+        font-size: 20px;
+      }
       #drawer {
-        width: min(90vw, 360px);
-        max-width: none;
-        height: 100dvh;
-        max-height: none;
-        margin: 0;
+        padding: 0;
+        width: min(92vw, 360px);
+        height: 100%;
+        max-height: 100%;
+        margin-block: 0;
+        margin-inline: 0 auto;
+        border: 0;
+        border-radius: 0;
       }
       #drawer:has(#transfer) {
-        margin-left: auto;
+        margin-inline: auto 0;
       }
-      #drawer aside {
+      #drawer > aside {
         height: 100%;
-        padding-top: 40px;
-        border: 0;
+        border: none;
+      }
+      #drawer #rail {
+        padding-top: 56px;
       }
       #shut {
         position: absolute;
-        top: 0;
-        right: 8px;
-        width: 40px;
-        height: 40px;
+        right: 10px;
+        top: 9px;
       }
-      :lang(zh-CN) body {
-        font-family: var(--sans);
-      }
-      :lang(zh-CN) .chat strong {
-        font-size: 1.02em;
-        line-height: 1.25;
-        letter-spacing: 0.01em;
-      }
-      :lang(zh-CN) h1,
-      :lang(zh-CN) #transfer h2 {
-        font-family: 'STZhongsong', 'Songti SC', 'SimSun', serif;
-        letter-spacing: 0.005em;
-      }
-      :lang(zh-CN) h1 {
-        font-size: clamp(27px, 3.28vw, 53px);
-      }
-      :lang(zh-CN) #messages {
-        font-size: clamp(16px, 1.33vw, 21px);
-        line-height: 1.68;
-      }
-      :lang(zh-CN) #collection {
-        letter-spacing: 0.04em;
-      }
-      :lang(zh-CN) .fork > p,
-      :lang(zh-CN) .msg small,
-      :lang(zh-CN) .msg input:not(:checked) ~ .body {
-        font-style: normal;
-      }
-      :lang(zh-CN) #transfer,
-      :lang(zh-CN) #rail,
-      :lang(zh-CN) .meta,
-      :lang(zh-CN) #byline {
-        font-size: 0.9em;
-      }
-      @media (max-height: 740px) {
-        :root {
-          --gap: 18px;
-        }
-        #transfer {
-          padding-block: 22px;
-        }
-        #transfer h2 {
-          font-size: 1.57em;
-        }
-      }
-      @media (max-width: 1120px) {
-        :root {
-          --col: 221px;
-          --right: 253px;
-          --space: 14px;
-          --control: 40px;
-          --gap: 18px;
-        }
-        .brand {
-          font-size: 21px;
-          gap: 0.25em;
-          min-height: 66px;
-        }
-        article {
-          padding-inline: 20px;
-        }
-        #transfer {
-          padding-inline: 16px;
-        }
-        .actions .pair button {
-          font-size: 15px;
-        }
-        .pair {
-          gap: 7px;
-        }
-        .msg {
-          column-gap: 0.75em;
-        }
-        .fork {
-          margin-left: 1.1em;
-        }
-        .option {
-          padding-left: 2.12em;
-        }
+      #drawer #transfer {
+        padding-top: 14px;
       }
       @media (max-width: 920px) {
-        .compact {
-          display: flex;
-          background: var(--sidebar);
-          height: 56px;
-          align-items: center;
-          justify-content: space-between;
-          border-bottom: 1px solid var(--hairline);
-          padding-inline: 14px;
+        #bar {
+          gap: 10px;
+          padding: 0 15px;
         }
-        .compact button {
-          font: 600 16px var(--sans);
-          min-height: 36px;
+        #workspace {
+          display: block;
+        }
+        #workspace > aside,
+        .editing #webTools {
+          display: none;
+        }
+        .editing #openLibrary,
+        .editing #openSettings {
+          display: inline-flex;
+        }
+        .editing .brand svg {
+          display: none;
+        }
+        #reader {
+          height: 100%;
         }
         #openLibrary {
-          border: 0;
-          padding: 6px 2px;
+          padding: 0 6px;
+          margin-left: -6px;
         }
         #openLibrary svg {
-          color: var(--accent);
-          stroke-width: 2.1;
+          width: 21px;
+          height: 21px;
         }
-        main {
-          display: block;
-          height: calc(100dvh - 56px);
+        #openSettings {
+          padding-inline: 11px;
         }
-        main > aside {
+        kbd {
           display: none;
         }
-        article {
-          height: 100%;
-          max-width: 768px;
-          margin: auto;
-          padding: 19px 20px 5em;
+        #query,
+        #budget,
+        #terms {
+          font-size: 16px;
         }
-        .meta {
-          font-size: 0.94em;
-          gap: 0.5em;
+        #budget {
+          width: 108px;
         }
-        h1 {
-          font-size: clamp(25px, 6.9vw, 45px);
-        }
-        :lang(zh-CN) h1 {
-          font-size: clamp(22px, 6.85vw, 42px);
-        }
-        .fork {
-          margin-left: 0.2em;
-        }
-        .option {
-          padding-block: 4px;
-        }
-        .option button {
-          min-height: 41px;
-        }
-        .msg label {
-          min-height: 28px;
-        }
-        .msg {
-          margin-top: 1.2em;
-          row-gap: 0;
-        }
-        .msg input {
-          margin-top: 2px;
-        }
-        .search kbd {
-          display: none;
-        }
-        #review .row {
-          padding: 0.7em;
-        }
-        #reviewText {
-          padding: 1em;
-        }
-        #review h2 {
-          font-size: 1.18em;
-        }
-        #review .pair button {
-          min-width: 36px;
-          padding: 0.25em;
-        }
-        #review .row {
-          gap: 0.4em;
-        }
-        #review .row .primary {
-          flex: 1;
-          min-width: max-content;
+        #drawer #transfer {
+          padding-bottom: 32px;
         }
       }
-      @media (max-width: 470px) {
-        :root {
-          --body: 18px;
-        }
-        .meta svg {
+      @media (pointer: coarse), (max-width: 560px) {
+        #browse strong {
           display: none;
         }
-        #byline {
-          font-size: 0.95em;
+        #browse {
+          border-style: solid;
+        }
+      }
+      @media (max-width: 560px) {
+        #home {
+          padding: 30px 20px 42px;
+        }
+        #homeTitle {
+          font-size: 21px;
+          margin-bottom: 16px;
+        }
+        #browse {
+          padding: 26px 8px;
+        }
+        #bar {
+          min-height: 52px;
+          gap: 8px;
+        }
+        .brand {
+          font-size: 15px;
+          gap: 6px;
+        }
+        #webTools {
+          gap: 12px;
+        }
+        #webTools a:last-child {
+          display: none;
+        }
+        #reader {
+          padding: 20px 17px 50px;
+        }
+        .msg {
+          column-gap: 8px;
+          padding: 18px 0;
+        }
+        .fork {
+          margin-left: 24px;
+          padding-left: 8px;
+        }
+        #review {
+          padding: 13px;
+        }
+        #reviewText {
+          padding: 12px;
+        }
+        .meta,
+        .note,
+        #byline,
+        .local,
+        .examples small {
+          font-size: 12px;
+        }
+        .examples button {
+          gap: 8px;
+        }
+        .body code {
+          font-size: 13px;
+          padding: 10px;
+        }
+      }
+      @media (max-width: 360px) {
+        #openSettings svg {
+          display: none;
+        }
+        #bar {
+          padding-inline: 10px;
+          gap: 6px;
+        }
+        #home {
+          padding-inline: 14px;
         }
         .meta,
         .meta > span {
-          gap: 0.35em;
-        }
-        .meta i {
-          margin: 0 0.16em;
-        }
-        article {
-          padding-inline: 16px;
-        }
-        #reader .option span {
-          -webkit-line-clamp: 3;
-        }
-        .msg .body {
-          padding-top: 4px;
-        }
-        .msg code {
-          padding-left: 0.65em;
-          font-size: 0.76em;
+          flex-wrap: wrap;
+          gap: 5px;
         }
       }
     </style>
@@ -1064,9 +993,6 @@
       <symbol id="search" viewBox="0 0 24 24">
         <circle cx="10.3" cy="10.3" r="7.4" />
         <path d="m16 16 5 5" />
-      </symbol>
-      <symbol id="trash" viewBox="0 0 24 24">
-        <path d="M3 6h18M9 6V3h6v3M5.5 6l1 13a2 2 0 0 0 2 2H16a2 2 0 0 0 2-2l.7-13M10 10v7m4-7v7" />
       </symbol>
       <symbol id="lock" viewBox="0 0 24 24">
         <rect x="4" y="10" width="16" height="12" rx="2" />
@@ -1099,31 +1025,93 @@
       </symbol>
       <symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" /></symbol>
       <symbol id="menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16" /></symbol>
+      <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
+      <symbol id="fileCode" viewBox="0 0 24 24">
+        <path
+          d="M14 2H5a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V8L14 2Zm0 0v6h6M10 11c-2 0 0 3-2.5 3.5C10 15 8 18 10 18m4-7c2 0 0 3 2.5 3.5C14 15 16 18 14 18"
+        />
+      </symbol>
     </svg>
 
-    <header class="compact">
-      <button id="openLibrary" aria-haspopup="dialog">
-        <svg><use href="#menu" /></svg>ChatBranchKit
+    <header id="bar">
+      <button class="bare" id="openLibrary" aria-haspopup="dialog">
+        <svg><use href="#menu" /></svg>
       </button>
+      <div class="brand">
+        <svg><use href="#tree" /></svg>ChatBranchKit
+      </div>
+      <nav id="webTools" hidden>
+        <a href="./index.html" download="ChatBranchKit.html" data-t="offline"></a>
+        <a
+          href="https://github.com/feiguang50-hub/chatbranchkit"
+          target="_blank"
+          rel="noopener noreferrer"
+          >GitHub<svg><use href="#external" /></svg
+        ></a>
+      </nav>
+      <button class="bare" id="lang">中文</button>
       <button id="openSettings" class="primary" aria-haspopup="dialog">
         <span data-t="transfer"></span><svg><use href="#export" /></svg>
       </button>
     </header>
-    <main>
+    <input
+      type="file"
+      hidden
+      multiple
+      id="file"
+      accept=".zip,.json,application/json,application/zip"
+    />
+    <main id="home" aria-labelledby="homeTitle">
+      <div class="chooser">
+        <h1 id="homeTitle" data-t="empty"></h1>
+        <button id="browse" aria-labelledby="pick" aria-describedby="formats">
+          <svg class="folder" viewBox="0 0 80 64" aria-hidden="true">
+            <path
+              fill="var(--line)"
+              stroke="var(--muted)"
+              d="M7 50V14q0-4 4-4h17l6 6h31q4 0 4 4v30Z"
+            />
+            <g fill="var(--paper)">
+              <path d="M47 36V4h17l8 8v25Z" />
+              <path d="M64 4v8h8" />
+              <path d="M20 37V11h17l8 8v18Z" transform="rotate(-10 20 37)" />
+            </g>
+            <path
+              fill="var(--paper)"
+              d="M5 28q-1-5 4-5h19l5 5h39q4 0 3 5l-5 21q-1 4-5 4H14q-4 0-5-4Z"
+            />
+            <path d="M35 46v-7m0 4h3q6 0 6-5" />
+            <circle cx="35" cy="48" r="2" />
+            <circle cx="35" cy="37" r="2" />
+            <circle cx="44" cy="36" r="2" />
+          </svg>
+          <strong data-t="load"></strong>
+          <span id="formats" data-t="formats"></span>
+          <span class="pick" id="pick" data-t="pick"></span>
+        </button>
+        <p id="homeIssue" role="status" hidden></p>
+        <section class="examples" aria-labelledby="exampleLabel">
+          <h2 id="exampleLabel" data-t="examples"></h2>
+          <button id="exampleGPT">
+            <svg><use href="#fileCode" /></svg><span>chatgpt.json</span>
+            <small data-t="twoBranches"></small><svg class="go"><use href="#down" /></svg>
+          </button>
+          <button id="exampleClaude">
+            <svg><use href="#fileCode" /></svg><span>claude.json</span>
+            <small data-t="twoChats"></small><svg class="go"><use href="#down" /></svg>
+          </button>
+        </section>
+        <p class="local">
+          <svg><use href="#lock" /></svg><span data-t="privacy"></span>
+        </p>
+      </div>
+    </main>
+    <main id="workspace" hidden>
       <aside id="rail">
-        <div class="brand">
-          <svg><use href="#tree" /></svg>ChatBranchKit
-        </div>
-        <button class="dark" id="open">
+        <button id="open">
           <svg><use href="#folder" /></svg><span data-t="open"></span>
         </button>
-        <input
-          type="file"
-          hidden
-          multiple
-          id="file"
-          accept=".zip,.json,application/json,application/zip"
-        />
+
         <div id="importIssue" hidden role="alert">
           <p id="importText"></p>
           <button class="link" id="resume" data-t="resume" hidden></button>
@@ -1141,23 +1129,8 @@
         <h2 id="collection"></h2>
         <nav id="library"></nav>
         <button class="bare" id="clear">
-          <svg><use href="#trash" /></svg><span data-t="clear"></span>
+          <svg><use href="#close" /></svg><span data-t="clear"></span>
         </button>
-        <button class="link" id="restore" data-t="restore"></button>
-        <div id="webTools" hidden>
-          <a href="./index.html" download="ChatBranchKit.html" data-t="offline"></a>
-          <a
-            href="https://github.com/feiguang50-hub/chatbranchkit"
-            target="_blank"
-            rel="noopener noreferrer"
-            >GitHub</a
-          >
-        </div>
-        <footer>
-          <span
-            ><svg><use href="#lock" /></svg><span data-t="privacy"></span></span
-          ><button class="bare" id="lang">中文</button>
-        </footer>
       </aside>
       <article id="reader">
         <div class="meta" id="meta">
@@ -1711,7 +1684,85 @@
           if (!result.length) throw Error('missing');
           return result;
         }
+        function sampleFiles(kind, zh = false) {
+          const text = (en, cn) => (zh ? cn : en);
+          const row = (parent, role, value) => ({
+            parent,
+            message: { author: { role }, content: { content_type: 'text', parts: [value] } },
+          });
+          if (kind === 'chatgpt')
+            return [
+              {
+                title: text('CSV to JSON', 'CSV 转 JSON'),
+                current_node: 'f',
+                mapping: {
+                  a: row(
+                    null,
+                    'user',
+                    text(
+                      'Convert this CSV to JSON. Keep the leading zeros.',
+                      '转成 JSON，保留编号开头的零。'
+                    ) + '\n\n    sku,qty\n    0007,12\n    0042,5'
+                  ),
+                  b: row(
+                    'a',
+                    'assistant',
+                    '    [\n      { "sku": "0007", "qty": 12 },\n      { "sku": "0042", "qty": 5 }\n    ]'
+                  ),
+                  c: row(
+                    'b',
+                    'user',
+                    text('Make it JSONL, one record per line.', '改成 JSONL，每行一条。')
+                  ),
+                  f: row('c', 'assistant', '    {"sku":"0007","qty":12}\n    {"sku":"0042","qty":5}'),
+                  d: row(
+                    'b',
+                    'user',
+                    text('Add a warehouse field with the value A1.', '加一列 warehouse，值都填 A1。')
+                  ),
+                  e: row(
+                    'd',
+                    'assistant',
+                    '    [\n      { "sku": "0007", "qty": 12, "warehouse": "A1" },\n      { "sku": "0042", "qty": 5, "warehouse": "A1" }\n    ]'
+                  ),
+                },
+              },
+            ];
+          return [
+            {
+              name: text('Git file history', 'Git 文件历史'),
+              chat_messages: [
+                {
+                  uuid: 'one',
+                  sender: 'human',
+                  text: text(
+                    'Show the history of src/parser.py, including renames.',
+                    '查 src/parser.py 的提交记录，改名前的也要。'
+                  ),
+                },
+                {
+                  uuid: 'two',
+                  parent_message_uuid: 'one',
+                  sender: 'assistant',
+                  content: [{ type: 'text', text: '    git log --follow -- src/parser.py' }],
+                },
+              ],
+            },
+            {
+              name: text('Unix timestamps', 'Unix 时间戳'),
+              chat_messages: [
+                {
+                  uuid: 'three',
+                  sender: 'human',
+                  text: text('Convert 1704067200 to UTC.', '1704067200 对应的 UTC 时间是多少？'),
+                },
+                { uuid: 'four', sender: 'assistant', text: '2024-01-01 00:00:00 UTC' },
+              ],
+            },
+          ];
+        }
         return {
+          sampleFiles,
           normalize,
           branch,
           trace,
@@ -1736,97 +1787,83 @@
 
       const $ = (id) => document.getElementById(id);
       const labels = {
-        mask: ['Hide text', '隐藏指定文字'],
+        empty: ['Open a chat export', '打开对话'],
+        formats: [
+          'ChatGPT or Claude export (.zip, .json)',
+          'ChatGPT 或 Claude 导出的 ZIP、JSON 文件',
+        ],
+        load: ['Drop files here', '拖放文件到这里'],
+        pick: ['Choose files…', '选择文件…'],
+        examples: ['Sample files', '示例文件'],
+        twoBranches: ['2 branches', '2 个分支'],
+        twoChats: ['2 chats', '2 段对话'],
+        mask: ['Redact text', '隐藏文字'],
         maskHelp: [
-          'One phrase per line, up to 1,800 characters total. Exact matches become [redacted] in the export. The reader shows the original.',
-          '每行一个词或短语，共限 1,800 个字符，区分大小写。导出时替换为 [redacted]，阅读区保留原文。',
+          'One phrase per line. Matching text becomes [redacted] in the export only. Case-sensitive. 1,800 characters total.',
+          '每行填一项，区分大小写，最多 1,800 字。导出时替换为 [redacted]。',
         ],
-        privacy: ['Local only', '仅本机处理'],
-        offline: ['Get offline app', '下载离线版'],
-        tooManyTerms: [
-          'Shorten the list of phrases to 1,800 characters to export.',
-          '隐藏词列表超过 1,800 个字符，请缩短后再导出。',
-        ],
-        open: ['Open export', '打开导出文件'],
-        demo: ['Sample chats', '示例对话'],
-        chats: ['Your chats', '我的对话'],
-        search: ['Search chats…', '搜索标题或正文…'],
-        drop: ['Drop a ZIP or JSON file here', '松开以导入 ZIP 或 JSON 文件'],
-        clear: ['Clear library', '清空对话'],
-        restore: ['Open sample chats', '打开示例对话'],
+        privacy: ['Files stay on this device.', '文件只在本机处理。'],
+        offline: ['Offline version', '离线版'],
+        tooManyTerms: ['The list exceeds 1,800 characters.', '隐藏词超过 1,800 字。'],
+        open: ['Open files…', '打开文件…'],
+        demo: ['Sample', '示例'],
+        chats: ['Chats', '对话'],
+        search: ['Search chats', '搜索对话'],
+        drop: ['Drop to open', '松开以打开文件'],
+        clear: ['Close files', '关闭文件'],
         all: ['Select all', '全选'],
         transfer: ['Export', '导出'],
         budget: ['Characters per part', '每段字符上限'],
-        save: ['Download Markdown', '下载 Markdown'],
-        zip: ['Download ZIP', '下载 ZIP 压缩包'],
-        copy: ['Copy text', '复制正文'],
+        save: ['Save Markdown', '保存 Markdown'],
+        zip: ['Save ZIP', '保存 ZIP'],
+        copy: ['Copy', '复制'],
         copyPart: ['Copy part', '复制本段'],
-        preview: ['Markdown preview', '导出预览'],
+        preview: ['Markdown preview', 'Markdown 预览'],
         inspect: ['Preview', '预览'],
-        edit: ['Back to edit', '返回编辑'],
+        edit: ['Back', '返回'],
         close: ['Close', '关闭'],
-        excluded: ['Excluded', '已排除'],
-        resume: ['Return to previous chats', '返回上一批对话'],
-        paused: [
-          'Export paused. Your previous chats are still open.',
-          '上一批对话仍在，已暂停导出。',
-        ],
-        gap: [
-          'An earlier message is missing. This branch may be incomplete.',
-          '缺少上文，此分支可能不完整。',
-        ],
-        noHits: [
-          'No matches. Check the spelling and case.',
-          '没有匹配到要隐藏的文字，请检查拼写和大小写。',
-        ],
-        noMatch: ['No matching chats.', '没有找到匹配的对话。'],
-        empty: ['Open your archive', '打开对话存档'],
-        load: [
-          'Choose a ChatGPT or Claude ZIP, or drop one or more conversation JSON files here. Files stay on this device.',
-          '点击“打开导出文件”，选择 ChatGPT 或 Claude 导出的 ZIP 压缩包，也可以拖入一个或多个对话 JSON 文件。文件仅在本机读取。',
-        ],
+        excluded: ['Excluded', '不导出'],
+        resume: ['Go back', '返回原对话'],
+        paused: ['Previous chats are still open. Export paused.', '原对话已保留，暂时无法导出。'],
+        gap: ['Missing earlier messages.', '缺少上文，分支可能不完整。'],
+        noHits: ['No matches. Check spelling and case.', '没有匹配项，请检查大小写。'],
+        noMatch: ['No results.', '没有搜索结果。'],
         invalid: [
-          'Cannot read this export. Check the format or choose conversations.json.',
-          '无法读取这份导出文件。请检查格式，或直接打开 conversations.json。',
+          'Can’t read this file. Try conversations.json.',
+          '文件无法读取。请试试 conversations.json。',
         ],
-        missing: [
-          'No supported conversations found. Choose a ChatGPT or Claude export.',
-          '未找到可用对话，请选择 ChatGPT 或 Claude 的导出文件。',
-        ],
+        missing: ['No conversations found in this file.', '文件里没有可读取的对话。'],
         limit: [
-          'Too much data. Try fewer files or increase the part size.',
-          '超出处理上限。请减少文件数或提高每段字符上限。',
+          'Too much data. Open fewer files or increase the part size.',
+          '数据太多。请分批打开文件，或调高每段字数上限。',
         ],
         zipError: [
-          'Cannot open this ZIP. Extract the conversation JSON files locally and open them together.',
-          '无法读取压缩包。请先在本地解压，再一起打开对话 JSON 文件。',
+          'Extract the ZIP and open the conversation JSON files.',
+          '请先解压，再打开里面的对话 JSON 文件。',
         ],
-        reading: ['Reading local files…', '正在本地读取…'],
+        reading: ['Reading files…', '正在读取…'],
         copied: ['Copied', '已复制'],
-        manual: ['Copy the selected text manually.', '请手动复制选中的文字。'],
-        user: ['You', '你'],
-        blank: ['No visible text on this path.', '此分支没有可见的正文。'],
-        warn: [
-          'Some content was omitted. Only visible user and assistant text is included.',
-          '有内容被略过。只导出用户和助手的可见文字。',
-        ],
-        none: ['Select a message to export.', '请选择要导出的消息。'],
-        bad: ['Enter a whole number from 256 to 1,000,000.', '请输入 256 到 1,000,000 之间的整数。'],
-        reply: ['Choose a reply', '选择一条回答'],
-        prompt: ['Choose a question', '选择一个问题'],
-        route: ['Choose a branch', '选择对话分支'],
-        endHere: ['End at this message', '在此结束'],
-        jump: ['Jump to next fork', '跳到下一个分叉处'],
-        more: ['Show more', '加载更多'],
+        manual: ['Copy the selected text.', '请手动复制选中的文字。'],
+        user: ['You', '我'],
+        blank: ['This branch has no visible text.', '这个分支没有正文。'],
+        warn: ['Attachments or non-text content omitted.', '附件或非文字内容未导出。'],
+        none: ['No messages selected.', '未选消息。'],
+        bad: ['Enter a whole number from 256 to 1,000,000.', '请填 256 到 1,000,000 之间的整数。'],
+        reply: ['Replies', '选择回答'],
+        prompt: ['Questions', '选择问题'],
+        route: ['Branches', '对话分支'],
+        endHere: ['End here', '到这里结束'],
+        jump: ['Next branch point', '下一处分支'],
+        more: ['Show more', '显示更多'],
         prev: ['Previous part', '上一段'],
         next: ['Next part', '下一段'],
-        error: ['This branch has a broken message chain.', '此分支的消息关系不完整。'],
-        change: ['Replace your current library with sample chats?', '用示例对话替换当前列表吗？'],
+        error: ['Broken message chain.', '消息顺序有误，无法读取此分支。'],
         confirmClear: [
-          'Clear these conversations from this tab? Your files on disk will stay untouched.',
-          '从本页清空对话吗？不会删除磁盘上的文件。',
+          'Close the files and discard your selections?',
+          '关闭文件并清除这次的选择吗？',
         ],
       };
+
       let zh = navigator.language.startsWith('zh');
       const t = (key) => labels[key][Number(zh)];
       const local = (en, cn) => (zh ? cn : en);
@@ -1845,124 +1882,7 @@
         svg.append(use);
         return svg;
       }
-      function samples() {
-        const row = (parent, role, text) => ({
-          parent,
-          message: { author: { role }, content: { parts: [text] } },
-        });
-        const library = [
-          {
-            title: local('The family photo archive', '四盒老照片，该怎么整理？'),
-            update_time: '2025-10-18',
-            current_node: 'end',
-            mapping: {
-              root: row(
-                null,
-                'user',
-                local(
-                  'I have four shoeboxes of family photos, from the 1940s to the 1990s. What should I put on the back of each scan?',
-                  '家里翻出四个鞋盒的老照片，最早的拍于上世纪四十年代，最晚的九十年代。扫描时，背面的字该怎么留？'
-                )
-              ),
-              keep: row(
-                'root',
-                'assistant',
-                local(
-                  'Keep the original scribbles, even the wrong ones. Save the front and back as a pair. Put your own notes in a separate field so a future reader can tell them apart.',
-                  '背面的字照原样留着，写错的也别改。正反面各扫一次，取同一个编号。自己的考证另存一份，以后翻看的人就知道哪些是原话。'
-                ) +
-                  '\n\n    1948-07-04_pic01_front.jpg\n    1948-07-04_pic01_back.jpg\n    1948-07-04_pic01_notes.txt'
-              ),
-              note: row(
-                'keep',
-                'user',
-                local('My aunt’s phone number is in the notes.', '姨妈的手机号也写在背面了。')
-              ),
-              advice: row(
-                'note',
-                'assistant',
-                local(
-                  'Keep that scan in your private folder. Make a separate sharing copy with the number covered, then check that copy before sending it.',
-                  '把这张原图留在私人文件夹。另存一张副本，遮住号码，再打开副本检查一遍。发给亲戚时只发副本。'
-                )
-              ),
-              end: row(
-                'advice',
-                'user',
-                local(
-                  'I’ll keep a separate folder for the family slideshow.',
-                  '那我给家庭放映的版本单独建个文件夹。'
-                )
-              ),
-              list: row(
-                'root',
-                'assistant',
-                local(
-                  'Start with a date, a place, and a list of people. Make an inventory with one row per photograph. Give each photo an ID, then use the same ID on both scans.',
-                  '先记日期、地点和照片里的人。做一本台账，每张照片一行。给每张照片编个号，正反面扫描件沿用同一个编号。'
-                )
-              ),
-              ask: row(
-                'list',
-                'user',
-                local('What if I only know the decade?', '如果只知道大概是哪十年呢？')
-              ),
-              answer: row(
-                'ask',
-                'assistant',
-                local(
-                  'Write “1950s” and record who estimated the date. Leave the exact date blank.',
-                  '就写“五十年代”，再记下是谁推测的，精确日期留空。'
-                )
-              ),
-            },
-          },
-          {
-            name: local('Balcony herb garden', '阳台上的香草'),
-            updated_at: '2025-09-27',
-            chat_messages: [
-              {
-                sender: 'human',
-                text: local(
-                  'My balcony gets morning sun. Can I keep mint and basil in the same pot?',
-                  '阳台只有上午晒得到太阳，薄荷和罗勒能种一个盆吗？'
-                ),
-              },
-              {
-                sender: 'assistant',
-                text: local(
-                  'Give the mint its own pot. Its runners will take over the shared space. Put the basil in the brightest spot.',
-                  '让薄荷自己住一盆吧。它会沿着盆土横着长，很快就挤掉罗勒。把日照最好的位置留给罗勒。'
-                ),
-              },
-            ],
-          },
-          {
-            title: local('Overnight train packing list', '夜班火车随身清单'),
-            create_time: '2025-09-12',
-            mapping: {
-              a: row(
-                null,
-                'user',
-                local(
-                  'I have the top bunk. What should I keep within reach?',
-                  '我买到了上铺，睡前要把哪些东西拿上去？'
-                )
-              ),
-              b: row(
-                'a',
-                'assistant',
-                local(
-                  'Pack a small zip pouch with your ticket, phone, earplugs and a charging cable. Keep water in a bottle with a screw cap.',
-                  '把车票、手机、耳塞和充电线收进拉链袋，水用能拧紧盖子的杯子装。'
-                )
-              ),
-            },
-          },
-        ].map(Kit.normalize);
-        library[0].excluded.add('note');
-        return library;
-      }
+      const samples = (kind) => Kit.sampleFiles(kind, zh).map(Kit.normalize);
 
       let chats = [],
         active = -1,
@@ -1987,7 +1907,7 @@
         if (text) timeout = setTimeout(() => ($('notice').hidden = true), 2500);
       }
       function openDrawer(panel) {
-        if (!small.matches) return;
+        if (!small.matches || !chats.length) return;
         const drawer = $('drawer');
         drawer.append($(panel));
         drawer.setAttribute('aria-label', t(panel === 'rail' ? 'chats' : 'transfer'));
@@ -2008,6 +1928,7 @@
         $('query').placeholder = t('search');
         $('jump').title = t('jump');
         for (const [id, key] of Object.entries({
+          openLibrary: 'chats',
           query: 'search',
           prev: 'prev',
           next: 'next',
@@ -2019,7 +1940,7 @@
           $(id).setAttribute('aria-label', t(key));
         }
         if (sample) {
-          chats = samples().map((chat, i) =>
+          chats = samples(sample).map((chat, i) =>
             Object.assign(chat, { excluded: chats[i].excluded, lastPath: chats[i].lastPath })
           );
         }
@@ -2055,6 +1976,8 @@
                 : 'Unrecognized conversations skipped: ' + skippedRows + '.'
             );
         }
+        $('homeIssue').hidden = !notes.length || !!chats.length;
+        $('homeIssue').textContent = chats.length ? '' : notes.join(' ');
         issue.hidden = !notes.length;
         $('importText').textContent = notes.join(' ');
         $('resume').hidden = !failed || !chats.length;
@@ -2076,8 +1999,9 @@
       }
       function library() {
         showImport();
-        $('collection').textContent = t(sample ? 'demo' : 'chats');
-        $('restore').hidden = sample;
+        $('collection').textContent = sample
+          ? t('demo') + ' · ' + sample + '.json'
+          : t('chats') + ' (' + chats.length + ')';
         $('clear').hidden = !chats.length && !importStatus;
         const box = $('library'),
           offset = box.scrollTop;
@@ -2325,8 +2249,8 @@
         $('reviewText').scrollTop = 0;
         $('position').textContent = page + 1 + ' / ' + pages.length;
         const single = pages.length === 1;
-        const part = single ? local('1 part', '1 段') : $('position').textContent;
-        $('pageLabel').textContent = part + '　·　' + local(number(n, 'character'), n + ' 字符');
+        const part = single ? '' : $('position').textContent + ' · ';
+        $('pageLabel').textContent = part + local(number(n, 'character'), n + ' 个字符');
         $('prev').hidden = $('next').hidden = $('back').hidden = $('forward').hidden = single;
         $('back').disabled = $('prev').disabled = !page;
         $('forward').disabled = $('next').disabled = page >= pages.length - 1;
@@ -2341,12 +2265,17 @@
         importStatus = '';
         skippedFiles = stats.skippedFiles || 0;
         skippedRows = stats.skippedRows || 0;
+        clearTimeout(delay);
         $('file').value = '';
         $('query').value = '';
         $('terms').value = '';
         $('redactions').open = false;
         $('review').close();
         closeDrawer();
+        $('home').scrollTop = 0;
+        $('home').hidden = !!items.length;
+        $('workspace').hidden = !items.length;
+        document.body.classList.toggle('editing', !!items.length);
         notice('');
         library();
         display(true);
@@ -2382,7 +2311,9 @@
         update();
         closeDrawer();
       };
-      $('open').onclick = () => $('file').click();
+      $('browse').onclick = $('open').onclick = () => $('file').click();
+      $('exampleGPT').onclick = () => replace(samples('chatgpt'), 'chatgpt');
+      $('exampleClaude').onclick = () => replace(samples('claude'), 'claude');
       $('file').onchange = (e) => {
         openFiles(e.target.files);
         e.target.value = '';
@@ -2402,9 +2333,6 @@
       });
       $('clear').onclick = () => {
         if (sample || !chats.length || confirm(t('confirmClear'))) replace([]);
-      };
-      $('restore').onclick = () => {
-        if (!chats.length || confirm(t('change'))) replace(samples(), true);
       };
       $('query').oninput = () => {
         clearTimeout(delay);
@@ -2511,7 +2439,7 @@
           if (e.key === 'ArrowLeft') $('back').click();
           return;
         }
-        if (e.key === '/' && !e.target.matches('input,textarea')) {
+        if (chats.length && e.key === '/' && !e.target.matches('input,textarea')) {
           e.preventDefault();
           closeDrawer();
           openDrawer('rail');
@@ -2519,7 +2447,7 @@
           $('query').select();
         }
       });
-      replace(samples(), true);
+      replace([]);
       language();
     </script>
   </body>
