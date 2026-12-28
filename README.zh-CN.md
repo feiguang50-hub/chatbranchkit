@@ -1,38 +1,28 @@
 # ChatBranchKit
 
-同一个问题让 AI 重答了几次，最后只想保留其中一版？在对话里选中那条回答，去掉不想分享的消息，就能把这一路的问答存成 Markdown。
+从 ChatGPT 或 Claude 的导出文件里选一条对话分支，保存为 Markdown。
 
-**[在线试用](https://feiguang50-hub.github.io/chatbranchkit/)** · [下载单文件版](https://github.com/feiguang50-hub/chatbranchkit/releases/latest/download/ChatBranchKit.html) · [English](README.md) · [示例文件](examples/)
+[打开网页版](https://feiguang50-hub.github.io/chatbranchkit/) · [下载离线版](https://github.com/feiguang50-hub/chatbranchkit/releases/latest/download/ChatBranchKit.html) · [English](README.md)
 
-![在两条回答中选择一条，取消勾选的私人消息不会写入文件](docs/preview-zh.png)
+![从 CSV 转 JSON 的两种追问中选择一条导出](docs/preview-zh.png)
 
-## 先用四盒老照片试试
+## 导出对话
 
-直接打开网页版，或用浏览器打开下载好的 `ChatBranchKit.html`。里面有三段虚构对话，打开后断网也能试。
+1. 把 [ChatGPT](https://help.openai.com/zh-hans-cn/articles/7260999-exporting-your-chatgpt-history-and-data) 或 [Claude](https://support.claude.com/en/articles/9450526-export-your-claude-data) 导出的 ZIP 拖到页面上。已经解压的多个对话 JSON 可以一起选。
+2. 打开对话，在分叉处选择问题或回答，取消勾选不需要的消息。切换分支时会保留勾选状态。“全选”只影响当前分支。
+3. 点“预览”核对内容，再保存 Markdown。超过每段字符上限时，程序会把各段按顺序编号，打包为 ZIP。
 
-1. 打开“四盒老照片，该怎么整理？”，换一条回答。你会看到后面的追问也跟着变了。
-2. 切回第一条，点“预览”。文件名还在，提到姨妈手机号的那句话已被排除。
-3. 按 `/`，输入“台账”，对话列表里会出现匹配的原句。按回车，工具会切换到第二个分支，定位到包含这个词的消息。
+没有导出文件时可以打开示例 `chatgpt.json`。按 `/` 搜索 `warehouse`，按回车就能跳到另一条分支。手机上从左上角菜单搜索，点右上角“导出”查看预览。
 
-两版回答开头相同时，分支旁会摘出开始出现差异的那几句话。遇到长对话，可以点标题下面的分支数量跳到下一处分叉。手机上点左上角打开对话列表，点右上角“导出”检查选择。
+## 隐藏文字
 
-## 用自己的对话
-
-先从 [ChatGPT](https://help.openai.com/zh-hans-cn/articles/7260999-exporting-your-chatgpt-history-and-data) 或 [Claude](https://support.claude.com/en/articles/9450526-export-your-claude-data) 导出数据。点击“打开导出文件”，也可以直接拖入 ZIP。如果已经解压，选中带编号的多份对话 JSON 一起打开。
-
-- **选消息**。取消勾选后，即使切换分支或暂时打开别的对话，这条消息仍会排除。新出现的消息默认选中。“全选”只影响眼前的分支。
-- **隐藏指定文字**。每行输入一个词或短语，合计最多 1,800 个字符。导出时逐字匹配，区分大小写，忽略每行首尾的空格。重叠的命中范围会一起替换为 `[redacted]`，阅读区保留原文。请在预览里核对不同写法和遗漏的私人信息。
-- **复制或下载**。只分一段就直接保存 Markdown，多段则按顺序编号并打成 ZIP。预览中可以用左右方向键逐段检查。
-
-把内容依次粘贴到新的对话里即可继续讨论。这里只迁移文字，无法恢复聊天侧栏或转移模型记忆。
+每行填一项，合计最多 1,800 个字符，区分大小写。程序忽略每行首尾空格，将重叠的匹配合并为一处。预览、复制和下载的文本里，匹配内容会变成 `[redacted]`。阅读区仍显示原文。
 
 ## 隐私和限制
 
-网页版从 GitHub Pages 加载一个 HTML 文件。文件在浏览器内处理，不会把对话发到服务器。页面没有统计服务、第三方脚本或聊天数据库。点击“下载离线版”保存的是原始程序，不含你的对话。如需全程断网，先下载，再断网打开。
+文件在浏览器内处理，不上传对话。要全程离线，请先下载 `ChatBranchKit.html`，断网后用浏览器打开。关闭文件或重新导入会清空选择和隐藏词，不影响已下载的文件或剪贴板。
 
-清空对话或重新导入时，选择和替换规则会重置。已下载的文件和剪贴板历史需要单独管理。
-
-只导出用户和助手的可见文字。附件、隐藏消息、工具调用和系统指令会略过。正文中可能已经包含附件里的内容。遇到缺失上文、跳过文件或导入失败，页面会提示。把原文交给另一个工具前，请先检查里面的指令。
+只导出用户和助手的可见文字。附件、工具调用、系统指令和隐藏消息会略过。正文中可能仍有私人信息，请在分享前检查预览。Markdown 无法恢复聊天侧栏或模型记忆。
 
 <details>
 <summary>文件格式和大小上限</summary>
@@ -44,8 +34,8 @@
 
 </details>
 
-## 参与开发
+## 本地测试
 
 下载源码后直接打开 `index.html`。无需构建。使用 Node.js 22 或更高版本运行 `node --test`，测试直接读取页面内的转换代码和[示例文件](examples/)。
 
-反馈格式问题时，请用虚构数据保留必要的字段名。不要上传真实账号的导出文件。
+反馈格式问题时，请用保留字段结构的虚构数据替代私人记录。

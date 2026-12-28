@@ -1,8 +1,7 @@
 [
   {
-    "title": "A field guide to tides",
-    "update_time": 1768560000,
-    "current_node": "c",
+    "title": "CSV to JSON",
+    "current_node": "f",
     "mapping": {
       "a": {
         "parent": null,
@@ -13,7 +12,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "Can you give me a beginner-friendly overview of ocean tides? I’m curious about what causes them, what the key terms mean, and how people use this information in everyday life."
+              "Convert this CSV to JSON. Keep the leading zeros.\n\n    sku,qty\n    0007,12\n    0042,5"
             ]
           }
         }
@@ -27,7 +26,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "Tides are the regular rise and fall of sea level. The gravitational pull of the Moon and the Sun plays a major part. The shape of a coastline also influences how high the water rises and when.\n\nFour terms to know\n\n• High tide is when the water reaches a local maximum.\n• Low tide is when it reaches a local minimum.\n• Tidal range is the height difference between the two.\n• Spring tides have a larger range and occur around new and full moons.\n\nIf you want to photograph the same rock pool twice, a tide chart can help you pick two days with similar water levels. Start with a chart for the closest suitable station and check the time zone."
+              "    [\n      { \"sku\": \"0007\", \"qty\": 12 },\n      { \"sku\": \"0042\", \"qty\": 5 }\n    ]"
             ]
           }
         }
@@ -41,7 +40,21 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "That helps. What should I look for on a tide chart if I want to sketch the shoreline at low tide?"
+              "Make it JSONL, one record per line."
+            ]
+          }
+        }
+      },
+      "f": {
+        "parent": "c",
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "    {\"sku\":\"0007\",\"qty\":12}\n    {\"sku\":\"0042\",\"qty\":5}"
             ]
           }
         }
@@ -55,7 +68,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "Could you turn those four definitions into flashcards?"
+              "Add a warehouse field with the value A1."
             ]
           }
         }
@@ -69,7 +82,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "1. Local maximum → High tide\n2. Local minimum → Low tide\n3. Height difference → Tidal range\n4. Larger range near new or full moon → Spring tides"
+              "    [\n      { \"sku\": \"0007\", \"qty\": 12, \"warehouse\": \"A1\" },\n      { \"sku\": \"0042\", \"qty\": 5, \"warehouse\": \"A1\" }\n    ]"
             ]
           }
         }

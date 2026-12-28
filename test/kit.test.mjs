@@ -17,17 +17,29 @@ const gpt = (text, parent = null, role = 'user') => ({
   message: { author: { role }, content: { content_type: 'text', parts: [text] } },
 });
 
-test('ChatGPT keeps active ancestry separate from regenerated alternatives', () => {
+test('the examples match the files available from the file picker', () => {
+  assert.deepEqual([...k.sampleFiles('chatgpt'), ...k.sampleFiles('claude')], demo);
+  for (const zh of [false, true]) {
+    const chat = k.normalize(k.sampleFiles('chatgpt', zh)[0]);
+    assert.equal(k.matchingPath(chat, 'JSONL'), 0);
+    assert.equal(k.matchingPath(chat, 'warehouse'), 1);
+    assert.deepEqual(
+      k.sampleFiles('claude', zh).map((c) => k.branch(k.normalize(c), 0).length),
+      [2, 2]
+    );
+  }
+});
+test('ChatGPT keeps active and edited questions on separate branches', () => {
   const chat = k.normalize(demo[0]);
   assert.deepEqual(
     k.branch(chat, 0).map((m) => m.id),
-    ['a', 'b', 'c']
+    ['a', 'b', 'c', 'f']
   );
   assert.deepEqual(
     k.branch(chat, 1).map((m) => m.id),
     ['a', 'b', 'd', 'e']
   );
-  assert(k.matches(chat, '  FLASHcards '));
+  assert(k.matches(chat, '  WAREhouse '));
   assert(!k.matches(chat, 'mars'));
 });
 test('hidden, system and tool messages never appear in the transcript', () => {
@@ -81,8 +93,8 @@ test('detects cyclic ancestry', () => {
 });
 test('search can find a sibling branch without mixing its messages', () => {
   const c = k.normalize(demo[0]);
-  assert.equal(k.matchingPath(c, 'FLASHCARDS'), 1);
-  assert.equal(k.matchingPath(c, 'sketch'), 0);
+  assert.equal(k.matchingPath(c, 'WAREHOUSE'), 1);
+  assert.equal(k.matchingPath(c, 'JSONL'), 0);
 });
 test('private messages stay excluded after changing branches and revisiting a conversation', () => {
   const chat = k.normalize(demo[0]),
@@ -90,9 +102,9 @@ test('private messages stay excluded after changing branches and revisiting a co
   const ids = (chat, i) => k.selected(chat, k.branch(chat, i)).map((m) => m.id);
   k.select(chat, [k.branch(chat, 0)[0]], false);
   assert.deepEqual(ids(chat, 1), ['b', 'd', 'e']);
-  assert.deepEqual(ids(other, 0), ['a', 'b', 'c']);
+  assert.deepEqual(ids(other, 0), ['a', 'b', 'c', 'f']);
   k.select(chat, k.branch(chat, 1), false);
-  assert.deepEqual(ids(chat, 0), ['c']);
+  assert.deepEqual(ids(chat, 0), ['c', 'f']);
   k.select(chat, k.branch(chat, 0), true);
   assert.deepEqual(ids(chat, 1), ['a', 'b']);
 });
@@ -179,10 +191,10 @@ test('redaction count matches literal occurrences only in included messages', ()
     chat = k.normalize(demo[0]);
   const thread = k.branch(chat, 0);
   k.select(chat, [thread[0]], false);
-  const result = k.mask(k.selected(chat, thread), 'I’m curious\nMoon\nMoon', stats);
+  const result = k.mask(k.selected(chat, thread), 'leading zeros\nJSONL\nJSONL', stats);
   assert.equal(stats.replacements, 1);
   assert.equal(stats.unmatched, 1);
-  assert.doesNotMatch(k.split(result, 400).join(''), /I’m curious|Moon/);
+  assert.doesNotMatch(k.split(result, 400).join(''), /leading zeros|JSONL/);
 });
 test('redaction uses literal phrases before splitting and preserves the source', () => {
   const input = [message('a+b@example.org, foo.bar, foo, aab@example.org, [0] \\ $hi')];
@@ -295,7 +307,7 @@ test('a long list of phrases blocks export instead of silently dropping entries'
 
 test('search shows visible context at the hit, including off-path replies', () => {
   const chat = k.normalize(demo[0]);
-  assert.match(k.excerpt(chat, 'FLASHCARDS'), /flashcards/i);
+  assert.match(k.excerpt(chat, 'WAREHOUSE'), /warehouse/i);
   assert.equal(k.excerpt(chat, 'mars'), null);
   assert.equal(k.excerpt(chat, chat.title), '');
   const long = k.normalize({ mapping: { a: gpt('😊'.repeat(150) + ' target ' + '😊'.repeat(150)) } });
