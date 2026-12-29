@@ -1,28 +1,34 @@
 # ChatBranchKit
 
-Save one branch of a ChatGPT or Claude conversation as Markdown.
+Choose one branch of a ChatGPT or Claude conversation. Leave out private messages, then save a single offline HTML file or Markdown.
 
-[Open in browser](https://feiguang50-hub.github.io/chatbranchkit/) · [Download the offline version](https://github.com/feiguang50-hub/chatbranchkit/releases/latest/download/ChatBranchKit.html) · [简体中文](README.zh-CN.md)
+[Open in browser](https://feiguang50-hub.github.io/chatbranchkit/) · [Try redaction](https://feiguang50-hub.github.io/chatbranchkit/#photos) · [Download the offline version](https://github.com/feiguang50-hub/chatbranchkit/releases/latest/download/ChatBranchKit.html) · [简体中文](README.zh-CN.md)
 
-[![Three follow-ups about Git history beside the Markdown for the selected branch](docs/preview.png)](https://feiguang50-hub.github.io/chatbranchkit/)
+[![Three follow-ups about Git history beside a preview of the selected conversation](docs/preview.png)](https://feiguang50-hub.github.io/chatbranchkit/)
 
-In the Git example, pick **Only the last three commits.** The preview replaces `git log --follow -- app.js` with `git log -3 -- app.js`. **Edit example** opens the same branch in the editor.
+In the [photo example](https://feiguang50-hub.github.io/chatbranchkit/#photos), check **Hide detected emails**. The request and the reply both contain an email address. Open **Preview** to see what a recipient gets.
 
 ## Export a conversation
 
 1. Drop a [ChatGPT](https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data) or [Claude](https://support.claude.com/en/articles/9450526-export-your-claude-data) export ZIP onto the page. If you already extracted the numbered conversation JSON files, open them together.
 2. Pick a chat. Select a question or reply at each fork. Uncheck any messages to leave out. Selections persist as you switch branches. **Select all** affects only the current branch.
-3. Use **Preview** to check the Markdown, then save it. Conversations longer than the character limit download as a ZIP of numbered parts. When you switch branches, the preview jumps to the part containing the first selected message after the fork.
+3. Choose **Reader** to save one HTML file, or **Markdown** for plain source. Open **Preview** before sending. **Print / PDF** in Reader prints the selected messages, without the editor or other branches.
 
-Press `/` to search across branches. Enter opens the first match. On a phone, use the top-left menu to search and **Export** to preview.
+Reader displays basic headings, tables, emphasis and code. The file contains no scripts, remote images, active links, title from your archive or conversation date. You can open it without ChatBranchKit. Check your print dialog for browser-added headers and footers.
+
+Markdown quotes message text as indented code. If the branch exceeds the part size, you get a ZIP of numbered Markdown files. Switching branches brings the first included message after the fork into view.
+
+Shift-click a checkbox to select or clear a range. Press `/` to search across branches. Enter opens the first match. On a phone, use the top-left menu to search and **Export** to preview.
 
 ## Redact text
+
+Select a phrase in a message and use **Redact this text**, or type it under **Redact text**. The email checkbox matches common addresses in the selected messages. It can miss unusual addresses. Review names, phone numbers and other personal details yourself.
 
 Enter one phrase per line, up to 1,800 characters in total. Matching is case-sensitive and ignores spaces around each entry. Overlapping hits merge. The preview, clipboard and download use `[redacted]` where the reader still shows the original text.
 
 ## Privacy and limits
 
-The browser processes your files locally. For offline use, download `ChatBranchKit.html` and open it after disconnecting. Closing files or loading a new export clears selections and redaction rules. Downloads and clipboard contents remain on your device.
+The browser processes your files locally. Only the export is redacted, so share the saved file and keep the original editor private. For offline use, download `ChatBranchKit.html` and open it after disconnecting. Closing files or loading a new export clears selections and redaction rules. Downloads and clipboard contents remain on your device.
 
 Only visible user and assistant text is exported. Attachments, tool calls, system instructions and hidden messages are omitted. Check the preview for sensitive text before sharing. Markdown cannot restore an account’s sidebar or model memory.
 

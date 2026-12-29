@@ -351,8 +351,94 @@ test('search shows visible context at the hit, including off-path replies', () =
   assert.match(k.excerpt(chat, 'WAREHOUSE'), /warehouse/i);
   assert.equal(k.excerpt(chat, 'mars'), null);
   assert.equal(k.excerpt(chat, chat.title), '');
-  const long = k.normalize({ mapping: { a: gpt('😊'.repeat(150) + ' target ' + '😊'.repeat(150)) } });
+  const long = k.normalize({
+    mapping: { a: gpt('😊'.repeat(150) + ' target ' + '😊'.repeat(150)) },
+  });
   const text = k.excerpt(long, 'TARGET');
   assert.match(text, /^….*target.*…$/);
   assert.equal(text.isWellFormed(), true);
+});
+
+test('reading copy includes only redacted text on the chosen branch, never its original title or IDs', () => {
+  const chat = k.normalize({
+    title: 'Do not share this account',
+    current_node: 'yes',
+    mapping: {
+      id77: gpt('Ask alice+dev@example.org for the invoice'),
+      private: gpt('secret note', 'id77'),
+      yes: gpt('Only this answer', 'private', 'assistant'),
+      no: gpt('Discarded alternate answer', 'private', 'assistant'),
+    },
+  });
+  const rows = k.branch(chat, 0);
+  k.select(chat, [rows[1]], false);
+  const stats = { replacements: 0 };
+  const clean = k.mask(k.selected(chat, rows), 'Ask alice', stats, true);
+  assert.equal(stats.emails, 1);
+  assert.equal(stats.replacements, 1);
+  assert.equal(
+    k.plain(clean, false),
+    'You\n[redacted] for the invoice\n\nAssistant\nOnly this answer'
+  );
+  const result = k.documentText(clean, true, '');
+  assert.match(result, /lang="zh-CN"/);
+  assert.match(result, /Only this answer/);
+  assert.doesNotMatch(result, /alice|invoice@|example.org|Do not share|id77|Discarded|secret note/);
+  assert.equal(rows[0].text, 'Ask alice+dev@example.org for the invoice');
+});
+test('reading file never activates HTML, images, links or markdown code', () => {
+  const injected = '<img src=x onerror=alert(1)></div><script>bad</script>';
+  const result = k.documentText(
+    [
+      message('## How to use this\n\n**name** and `value`\n\n' + injected),
+      message(
+        '```html\n' +
+          injected +
+          '\n```\n\n|Column|Value|\n|---|---|\n|key|value|\n\n![x](https://example.org)'
+      ),
+    ],
+    false,
+    ''
+  );
+  assert.ok(result.includes("default-src 'none'"));
+  assert.doesNotMatch(result, /<(?:script|a|iframe|img|input|link)\b/i);
+  assert.ok(result.includes('&lt;img src=x'));
+  assert.ok(result.includes('<pre><code>&lt;img src=x'));
+  assert.ok(result.includes('<strong>name</strong> and <code>value</code>'));
+  assert.ok(result.includes('<table>'));
+  assert.throws(() => k.documentText([], false, ''), /empty/);
+});
+test('ordinary email matches merge with literal phrases in either order', () => {
+  for (const term of [
+    'example.org is',
+    'x sam',
+    'sam@ex',
+    'sam@example.org',
+    'x sam@example.org is',
+  ]) {
+    const stats = { replacements: 0 };
+    const result = k.mask([message('x sam@example.org is')], term, stats, true)[0];
+    assert.doesNotMatch(result.text, /sam|@|example|\.org/);
+    assert.equal(stats.emails, 1);
+    assert.equal(stats.unmatched, 0);
+    assert.equal(stats.replacements, 1);
+  }
+  const row = message('姓名 A.User+qa@test.example.org，B@example.com.  不含邮箱 @tag');
+  const stats = { replacements: 0 };
+  assert.equal(
+    k.mask([row], '', stats, true)[0].text,
+    '姓名 [redacted]，[redacted].  不含邮箱 @tag'
+  );
+  assert.equal(stats.emails, 2);
+  assert.equal(k.mask([row], '', stats)[0].text, row.text);
+});
+test('the photo sample exercises one address in two turns and no address in the alternative', () => {
+  for (const zh of [false, true]) {
+    const chat = k.normalize(k.sampleFiles('photos', zh)[0]);
+    const stats = { replacements: 0, emails: 0 };
+    const masked = k.mask(k.branch(chat, 0), '', stats, true);
+    assert.equal(stats.emails, 2);
+    assert.doesNotMatch(k.transcript(masked, zh), /@example/);
+    assert.doesNotMatch(k.plain(k.branch(chat, 1), zh), /@example/);
+  }
 });

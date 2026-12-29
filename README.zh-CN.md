@@ -1,24 +1,30 @@
 # ChatBranchKit
 
-从 ChatGPT 或 Claude 的导出文件里选一条对话分支，保存为 Markdown。
+从 ChatGPT 或 Claude 里选一条对话分支，去掉不想分享的消息，存成一个能离线打开的网页或 Markdown。
 
-[打开网页版](https://feiguang50-hub.github.io/chatbranchkit/) · [下载离线版](https://github.com/feiguang50-hub/chatbranchkit/releases/latest/download/ChatBranchKit.html) · [English](README.md)
+[打开网页版](https://feiguang50-hub.github.io/chatbranchkit/) · [试试隐藏邮箱](https://feiguang50-hub.github.io/chatbranchkit/#photos) · [下载离线版](https://github.com/feiguang50-hub/chatbranchkit/releases/latest/download/ChatBranchKit.html) · [English](README.md)
 
-[![左侧是关于 Git 提交记录的三条追问，右侧是所选分支的 Markdown](docs/preview-zh.png)](https://feiguang50-hub.github.io/chatbranchkit/)
+[![左侧是关于 Git 提交记录的三条追问，右侧是所选分支的阅读版预览](docs/preview-zh.png)](https://feiguang50-hub.github.io/chatbranchkit/)
 
-在首页选「只看最近三次提交」，预览里的命令就会从 `git log --follow -- app.js` 变成 `git log -3 -- app.js`。点「编辑示例」可在这条分支上继续勾选消息。
+打开[分享照片示例](https://feiguang50-hub.github.io/chatbranchkit/#photos)，勾选「隐藏识别到的邮箱」。问题和回答里各有一个邮箱，点「预览」就能看到对方收到的内容。
 
 ## 导出对话
 
 1. 把 [ChatGPT](https://help.openai.com/zh-hans-cn/articles/7260999-exporting-your-chatgpt-history-and-data) 或 [Claude](https://support.claude.com/en/articles/9450526-export-your-claude-data) 导出的 ZIP 拖到页面上。已经解压的多个对话 JSON 可以一起选。
 2. 打开对话，在分叉处选择问题或回答，取消勾选不需要的消息。切换分支时会保留勾选状态。“全选”只影响当前分支。
-3. 点“预览”核对内容，再保存 Markdown。超过每段字符上限时，程序会把各段按顺序编号，打包为 ZIP。切换分支后，预览会跳到分叉后第一条已勾选消息所在的段落。
+3. 选「阅读版」保存一份 HTML，或选「Markdown」保留原始文本格式。发送前点「预览」核对。阅读版预览里的「打印 / PDF」只打印所选消息，不含编辑区或其他分支。
 
-按 `/` 可以搜索所有分支，按回车跳到第一个匹配项。手机上从左上角菜单搜索，点「导出」查看预览。
+阅读版支持常见标题、表格、粗体和代码块，不保留原会话标题和日期。文件里没有脚本，不会加载外部图片，链接按文字显示。收件人用浏览器就能打开。打印时可在系统对话框里关闭浏览器附加的页眉页脚。
+
+Markdown 把消息正文放在缩进代码块里。超过每段字符上限时，程序会把各段按顺序编号，打包成 ZIP。切换分支后，预览会跳到分叉后第一条已勾选消息所在的位置。
+
+按住 Shift 点复选框可以一次勾选或取消一段消息。按 `/` 可以搜索所有分支，按回车跳到第一个匹配项。手机上从左上角菜单搜索，点「导出」查看预览。
 
 ## 隐藏文字
 
-每行填一项，合计最多 1,800 个字符，区分大小写。程序忽略每行首尾空格，将重叠的匹配合并为一处。预览、复制和下载的文本里，匹配内容会变成 `[redacted]`。阅读区仍显示原文。
+可以直接选中消息里的一段文字，点「隐藏这段文字」，也可以在「隐藏文字」里手动输入。邮箱选项会识别所选消息里的常见邮箱地址，特殊写法可能漏掉。姓名、手机号等信息请在分享前另行核对。
+
+每行填一项，合计最多 1,800 个字符，区分大小写。程序忽略每行首尾空格，将重叠的匹配合并为一处。预览、复制和下载的文本里，匹配内容会变成 `[redacted]`。编辑区仍显示原文，分享时请发送导出的文件。
 
 ## 隐私和限制
 
