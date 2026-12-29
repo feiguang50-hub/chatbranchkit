@@ -10,13 +10,177 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       name="description"
-      content="Open a ChatGPT or Claude export and save a conversation branch as Markdown."
+      content="Choose a ChatGPT or Claude conversation branch. Save a readable offline HTML file or Markdown."
     />
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%23202020'/%3E%3Cg stroke='%23ffffff' stroke-width='2.5' fill='none'%3E%3Cpath d='M10 24V13m0 5h6c6 0 10-3 10-7'/%3E%3Ccircle cx='10' cy='27' r='3.5'/%3E%3Ccircle cx='10' cy='9' r='3.5'/%3E%3Ccircle cx='26' cy='8' r='3.5'/%3E%3C/g%3E%3C/svg%3E"
     />
     <title>ChatBranchKit</title>
+    <style id="readingStyle">
+      .reading {
+        --rule: #dedfdb;
+        --soft: #f4f5f3;
+        --accent: #165942;
+        --quiet: #646861;
+        --mono: ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace;
+        box-sizing: border-box;
+        max-width: 46rem;
+        margin: auto;
+        padding: clamp(20px, 5vw, 52px) clamp(18px, 4vw, 36px);
+        font:
+          16px/1.72 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          'PingFang SC',
+          'Microsoft YaHei UI',
+          sans-serif;
+        overflow-wrap: anywhere;
+        tab-size: 4;
+      }
+      .reading section {
+        display: grid;
+        grid-template-columns: 6.25em minmax(0, 1fr);
+        gap: 1em;
+        padding: 1.5em 0;
+        border-top: 1px solid var(--rule);
+      }
+      .reading section:first-child {
+        border: none;
+        padding-top: 0;
+      }
+      .reading section:last-child {
+        padding-bottom: 0;
+      }
+      .reading h2 {
+        display: flex;
+        flex-direction: column;
+        color: var(--accent);
+        font-size: 0.87em;
+        font-weight: 650;
+        line-height: 1.55;
+        margin: 0;
+        break-after: avoid;
+      }
+      .reading h2 span {
+        color: var(--quiet);
+        font: 500 0.88em/1.6 var(--mono);
+        font-variant-numeric: tabular-nums;
+      }
+      .reading h3 {
+        font-size: 1.05em;
+        line-height: 1.5;
+        break-after: avoid;
+      }
+      .reading p,
+      .reading pre {
+        white-space: pre-wrap;
+        orphans: 2;
+        widows: 2;
+      }
+      .reading section > div > * {
+        margin: 0.85em 0 0;
+      }
+      .reading section > div > :first-child {
+        margin-top: 0;
+      }
+      .reading code {
+        font: 0.9em/1.6 var(--mono);
+        background: var(--soft);
+        padding: 0.1em 0.28em;
+        border-radius: 3px;
+      }
+      .reading pre {
+        background: var(--soft);
+        border-radius: 6px;
+        padding: 0.8em 1em;
+        font: 0.9em/1.6 var(--mono);
+      }
+      .reading pre code {
+        font: inherit;
+        padding: 0;
+        background: none;
+      }
+      .reading .withheld {
+        color: var(--quiet);
+        font: 0.86em var(--mono);
+        border-bottom: 1px dotted;
+      }
+      .reading .table-wrap {
+        overflow: auto;
+      }
+      .reading table {
+        border-collapse: collapse;
+        font-size: 0.92em;
+        width: 100%;
+        text-align: start;
+      }
+      .reading td,
+      .reading th {
+        text-align: start;
+        padding: 0.35em 0.6em;
+        border: 1px solid var(--rule);
+      }
+      .reading th {
+        background: var(--soft);
+      }
+      @media (prefers-color-scheme: dark) {
+        .reading {
+          --rule: #414442;
+          --soft: #262826;
+          --accent: #9cdec5;
+          --quiet: #b9bfb9;
+        }
+      }
+      @media (max-width: 560px) {
+        .reading section {
+          display: block;
+          padding: 1.15em 0;
+        }
+        .reading h2 {
+          flex-direction: row;
+          gap: 0.7em;
+          margin-bottom: 0.45em;
+        }
+      }
+      @media print {
+        @page {
+          margin: 18mm 16mm;
+        }
+        body {
+          background: #fff !important;
+          color: #181818 !important;
+        }
+        .reading {
+          --rule: #bbb;
+          --soft: #f6f6f6;
+          --accent: #222;
+          --quiet: #525252;
+          max-width: none;
+          padding: 0;
+          font-size: 11pt;
+        }
+        .reading section {
+          display: block;
+          padding: 1em 0;
+        }
+        .reading h2 {
+          flex-direction: row;
+          gap: 0.75em;
+          margin-bottom: 0.4em;
+        }
+        .reading .table-wrap {
+          overflow: visible;
+        }
+        .reading tr {
+          break-inside: avoid;
+        }
+        .reading pre {
+          border-left: 2px solid #aaa;
+          border-radius: 0;
+        }
+      }
+    </style>
     <style>
       :root {
         color-scheme: light dark;
@@ -254,7 +418,7 @@
         display: none;
       }
 
-      /* Paired branch selector and Markdown output */
+      /* Paired branch selector and output */
       :root {
         --route: #19644e;
         --trail: #c9ccca;
@@ -1001,25 +1165,24 @@
         color: var(--muted);
         font-size: 12px;
       }
-      .body {
+      .msg .body.reading {
         grid-column: 2;
         font-size: 15px;
-        line-height: 1.65;
-        overflow-wrap: anywhere;
+        line-height: 1.68;
         white-space: pre-wrap;
-        tab-size: 4;
+        margin: 0;
+        padding: 0;
+        max-width: none;
+        min-width: 0;
       }
-      .body code {
-        display: block;
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-        font: 14px/1.6 var(--code);
-        background: var(--canvas);
-        padding: 10px 14px;
-        border-radius: 5px;
+      .body.reading > * {
+        margin: 0.8em 0 0;
       }
-      .body code:not(:first-child) {
-        margin-top: 12px;
+      .body.reading > :first-child {
+        margin-top: 0;
+      }
+      .body.reading .table-wrap {
+        white-space: normal;
       }
       .msg input:not(:checked) ~ * {
         color: var(--muted);
@@ -1146,7 +1309,8 @@
         border-radius: 5px;
       }
       #drawer #live {
-        display: none;
+        margin-top: 18px;
+        min-height: 130px;
       }
       @media (max-height: 670px) {
         #live {
@@ -1380,6 +1544,9 @@
       #drawer #transfer {
         padding-top: 14px;
       }
+      #drawer #shut {
+        background: var(--paper);
+      }
       @media (max-width: 920px) {
         #bar {
           gap: 10px;
@@ -1465,8 +1632,7 @@
         .local {
           font-size: 12px;
         }
-        .body code {
-          font-size: 13px;
+        .body.reading pre {
           padding: 10px;
         }
       }
@@ -1485,6 +1651,317 @@
         .meta > span {
           flex-wrap: wrap;
           gap: 5px;
+        }
+      }
+      /* Use the same reading layout in the preview and the offline file. */
+      .format {
+        display: flex;
+        align-items: stretch;
+        background: var(--shade);
+        padding: 3px;
+        gap: 2px;
+        border-radius: 7px;
+      }
+      .format button {
+        flex: 1;
+        min-height: 30px;
+        padding: 4px 12px;
+        font-size: 13px;
+        background: transparent;
+        border-color: transparent;
+        color: var(--muted);
+        border-radius: 5px;
+        white-space: nowrap;
+      }
+      .format button[aria-pressed='true'] {
+        background: var(--paper);
+        border-color: var(--edge);
+        color: var(--ink);
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.07);
+      }
+      .proof:has(#sampleRead:not([hidden])) {
+        background: var(--paper);
+      }
+      #sampleMap.prose code {
+        font-family: inherit;
+        line-height: 1.55;
+        font-size: 0.95em;
+      }
+      #sampleMap.prose .route {
+        flex: 0;
+        padding-block: 5px;
+      }
+      #sampleMap.prose .stem {
+        padding-bottom: 12px;
+      }
+      #sampleRead {
+        overflow: auto;
+        flex: 1;
+        min-height: 0;
+        max-height: clamp(396px, 50vh, 450px);
+        margin: 0;
+        font-size: 14px;
+        padding: 0;
+      }
+      #sampleRead section {
+        grid-template-columns: 5.8em minmax(0, 1fr);
+        margin: 0 22px;
+        min-height: 25%;
+        align-items: center;
+        padding: 21px 0;
+      }
+      #sampleRead section:last-child {
+        padding-bottom: 21px;
+      }
+      #sampleRead section.follow {
+        margin: 0;
+        padding-inline: 20px 22px;
+        color: var(--focus-ink);
+        background: var(--chosen);
+        border-left: 2px solid var(--route);
+      }
+      #sampleRead section.follow + section.follow {
+        border-top-color: transparent;
+      }
+      #sampleRead h2 {
+        flex-direction: row;
+        gap: 8px;
+        align-items: baseline;
+      }
+      #sampleRead p {
+        line-height: 1.5;
+      }
+      #sampleRead pre {
+        padding: 6px 9px;
+      }
+      #sampleRead:has(pre) section {
+        min-height: 0;
+        padding-block: 12px;
+      }
+      #sampleRead:has(pre) pre {
+        line-height: 1.35;
+      }
+      #sampleRead:has(pre) {
+        font-size: 13px;
+      }
+      #sampleRead code {
+        background: none;
+      }
+      #sampleRead h2 span {
+        font-size: 11px;
+      }
+      #sampleRead:focus-visible {
+        outline-offset: -3px;
+      }
+      #editFormat {
+        margin-top: 15px;
+      }
+      #emailOption {
+        gap: 8px;
+        display: flex;
+        align-items: center;
+        padding-block: 11px 4px;
+        font-size: 13px;
+      }
+      #emailOption span {
+        overflow-wrap: anywhere;
+      }
+      #singleHint {
+        margin: 13px 0 2px;
+        line-height: 1.6;
+      }
+      #reviewRead {
+        overflow: auto;
+        border-block: 1px solid var(--edge);
+        flex: 1;
+        width: 100%;
+        padding: 22px 10px;
+        font-size: 15px;
+      }
+      #liveRead {
+        margin: 10px 0 0;
+        flex: 1;
+        overflow: auto;
+        font-size: 13px;
+        padding: 0 8px 0 0;
+      }
+      #liveRead section {
+        display: block;
+        padding: 12px 0;
+      }
+      #liveRead h2 {
+        flex-direction: row;
+        gap: 6px;
+        margin-bottom: 4px;
+      }
+      #liveRead h2 span {
+        font-size: 11px;
+      }
+      #liveRead pre {
+        padding: 8px;
+      }
+      #liveRead section:first-child {
+        padding-top: 0;
+      }
+      #printCopy {
+        display: none;
+      }
+      #print {
+        color: var(--ink);
+      }
+      #review:has(#reviewRead:not([hidden])) .row:last-child {
+        gap: 6px;
+      }
+      #rangeTip {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 8px;
+      }
+      .msg label::after {
+        content: attr(data-number);
+        color: var(--muted);
+        font: 12px var(--code);
+      }
+      button#maskSelection {
+        position: fixed;
+        z-index: 2;
+        font-size: 13px;
+        padding: 7px 12px;
+        box-shadow: 0 2px 6px rgb(0 0 0 / 0.1);
+      }
+      #help {
+        font-size: 13px;
+        min-height: 29px;
+        padding: 2px 0;
+        color: var(--muted);
+      }
+      #guide {
+        max-width: min(94vw, 460px);
+      }
+      #guide p {
+        margin: 12px 0;
+        line-height: 1.7;
+      }
+      #guide .row {
+        border-bottom: 1px solid var(--edge);
+        padding-bottom: 12px;
+      }
+      #guide a {
+        text-underline-offset: 3px;
+        color: var(--focus-ink);
+      }
+      #guide .note {
+        margin-bottom: 0;
+      }
+      .under {
+        gap: 10px;
+      }
+      .under button {
+        margin-left: auto;
+      }
+      @media (max-width: 1000px) {
+        #sampleRead section {
+          margin: 0 15px;
+        }
+        #sampleRead section.follow {
+          padding-inline: 13px 15px;
+        }
+        #sampleRead h2 span {
+          display: none;
+        }
+        #sampleRead section {
+          grid-template-columns: 4.3em minmax(0, 1fr);
+          gap: 8px;
+        }
+        .format button {
+          padding-inline: 9px;
+        }
+      }
+      @media (max-width: 780px) {
+        #sampleRead {
+          max-height: 290px;
+          font-size: 13px;
+        }
+        #sampleRead section {
+          padding-block: 13px;
+          display: grid;
+        }
+        #sampleRead h2 {
+          margin-bottom: 0;
+        }
+        .under {
+          flex-wrap: wrap;
+          justify-content: space-between;
+        }
+      }
+      @media (max-width: 560px) {
+        #home {
+          padding-block: 15px;
+        }
+        .opening {
+          gap: 12px;
+          margin-bottom: 14px;
+        }
+        #sampleMap {
+          padding-block: 11px;
+        }
+        #sampleRead {
+          max-height: clamp(170px, 25vh, 278px);
+        }
+        .under {
+          margin-top: 8px;
+        }
+        #sampleRead section {
+          min-height: 0;
+          padding-block: 10px;
+        }
+        #sampleRead section:last-child {
+          padding-bottom: 10px;
+        }
+        #reviewRead {
+          padding: 16px 4px;
+        }
+        #reviewTitle {
+          font-size: 15px;
+        }
+        #review:has(#reviewRead:not([hidden])) .row:last-child button {
+          padding-inline: 8px;
+          font-size: 13px;
+        }
+        .under,
+        #help {
+          font-size: 12px;
+        }
+        .proof .benchBar {
+          gap: 6px;
+        }
+        .format button {
+          font-size: 12px;
+          padding-inline: 8px;
+        }
+        #rangeTip {
+          display: none;
+        }
+      }
+      @media (max-width: 365px) {
+        #copySample svg {
+          display: none;
+        }
+      }
+      @media print {
+        html,
+        body {
+          height: auto;
+          overflow: visible;
+          display: block;
+        }
+        body > *:not(#printCopy),
+        dialog::backdrop {
+          display: none !important;
+        }
+        #printCopy {
+          display: block;
         }
       }
     </style>
@@ -1593,6 +2070,7 @@
                 <select id="exampleKind" aria-labelledby="exampleLabel">
                   <option value="claude" data-t="gitExample"></option>
                   <option value="chatgpt" data-t="csvExample"></option>
+                  <option value="photos" data-t="photoExample"></option>
                 </select>
                 <svg><use href="#down" /></svg>
               </label>
@@ -1613,14 +2091,16 @@
           </section>
           <section class="proof" aria-labelledby="sampleLabel">
             <div class="benchBar">
-              <h2 id="sampleLabel">
-                <svg><use href="#mdIcon" /></svg><span data-t="preview"></span>
-              </h2>
+              <div class="format" role="group" id="sampleLabel" data-format>
+                <button type="button" data-mode="read" data-t="read"></button>
+                <button type="button" data-mode="md">Markdown</button>
+              </div>
               <button class="bare" id="copySample">
                 <svg><use href="#clone" /></svg><span data-t="copy"></span>
               </button>
             </div>
-            <pre id="sampleText" tabindex="0" aria-labelledby="sampleLabel"></pre>
+            <article class="reading" id="sampleRead" tabindex="0"></article>
+            <pre id="sampleText" hidden tabindex="0" aria-labelledby="sampleLabel"></pre>
             <div class="benchFoot">
               <span id="sampleStats" role="status"></span>
               <button id="saveSample" class="bare">
@@ -1633,7 +2113,7 @@
           <span class="local"
             ><svg><use href="#lock" /></svg><span data-t="privacy"></span
           ></span>
-          <span class="dragHint" data-t="load"></span>
+          <button id="help" class="link" data-t="help" aria-haspopup="dialog"></button>
         </div>
       </div>
     </main>
@@ -1678,11 +2158,19 @@
       </article>
       <aside id="transfer">
         <h2 data-t="transfer"></h2>
+        <div class="format" role="group" id="editFormat" data-format>
+          <button type="button" data-mode="read" data-t="read"></button>
+          <button type="button" data-mode="md">Markdown</button>
+        </div>
         <section class="selection">
           <strong id="count" aria-live="polite"></strong>
           <div id="meter" aria-hidden="true"></div>
+          <p id="rangeTip" hidden data-t="rangeTip"></p>
           <p id="audit" role="status" hidden></p>
         </section>
+        <label id="emailOption" hidden
+          ><input id="hideEmails" type="checkbox" /><span id="emailText"></span
+        ></label>
         <details id="redactions">
           <summary>
             <svg><use href="#hide" /></svg><span data-t="mask"></span
@@ -1691,7 +2179,8 @@
           <label for="terms" class="note" data-t="maskHelp"></label>
           <textarea id="terms" rows="3" spellcheck="false" autocomplete="off"></textarea>
         </details>
-        <section class="limit">
+        <p id="singleHint" class="note" data-t="singleHint"></p>
+        <section class="limit" id="splitLimit">
           <label for="budget" data-t="budget"></label>
           <input id="budget" type="number" min="256" max="1000000" value="4000" step="1" required />
         </section>
@@ -1714,8 +2203,9 @@
         </div>
         <section id="live" hidden>
           <h2>
-            <svg><use href="#mdIcon" /></svg><span data-t="preview"></span>
+            <svg><use href="#eye" /></svg><span id="liveLabel"></span>
           </h2>
+          <article class="reading" id="liveRead" tabindex="0"></article>
           <pre id="liveText" tabindex="0"></pre>
         </section>
       </aside>
@@ -1727,13 +2217,15 @@
     </dialog>
     <dialog id="review" aria-labelledby="reviewTitle">
       <div class="row">
-        <h2 id="reviewTitle" data-t="preview"></h2>
+        <h2 id="reviewTitle"></h2>
         <button id="closeReview" data-t="edit"></button>
       </div>
       <p id="reviewStatus"></p>
+      <article class="reading" id="reviewRead" tabindex="0"></article>
       <pre id="reviewText" tabindex="0"></pre>
       <div class="row">
-        <div class="pair">
+        <button id="print" data-t="print"></button>
+        <div class="pair" id="partNav">
           <button id="back">←</button><span id="position" aria-live="polite"></span
           ><button id="forward">→</button>
         </div>
@@ -1747,6 +2239,31 @@
       </div>
       <textarea id="manualText" rows="9" readonly spellcheck="false"></textarea>
     </dialog>
+    <dialog id="guide" aria-labelledby="guideTitle">
+      <div class="row">
+        <h2 id="guideTitle" data-t="help"></h2>
+        <button id="closeGuide" data-t="close"></button>
+      </div>
+      <p data-t="guideFile"></p>
+      <p data-t="guideSplit"></p>
+      <div class="pair">
+        <a
+          href="https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data"
+          rel="noreferrer noopener"
+          target="_blank"
+          data-t="gptGuide"
+        ></a>
+        <a
+          href="https://support.claude.com/en/articles/9450526-export-your-claude-data"
+          rel="noreferrer noopener"
+          target="_blank"
+          data-t="claudeGuide"
+        ></a>
+      </div>
+      <p class="note" data-t="guidePrivacy"></p>
+    </dialog>
+    <button id="maskSelection" class="primary" hidden data-t="hideSelection"></button>
+    <article class="reading" id="printCopy" aria-hidden="true"></article>
     <div id="notice" role="status" hidden></div>
     <div id="drop" data-t="drop"></div>
     <script id="core">
@@ -1902,13 +2419,17 @@
         // around the first difference, rather than two indistinguishable labels.
         function captions(choices) {
           const full = choices.map((c) => (c.first?.text || '').trim().replace(/\s+/g, ' '));
+          const headings = choices.map((c) =>
+            (c.first?.text || '').match(/^ {0,3}#{1,6}\s+([^\n]{1,100})(?:\n|$)/)?.[1]?.trim()
+          );
           const groups = new Map();
           const short = full.map((text, i) => {
             const sentence = text.match(/^.{1,110}?[。！？]|^.{1,110}?[.!?](?=\s|$)/u);
-            const lead = sentence?.[0] || Array.from(text.slice(0, 256)).slice(0, 110).join('');
+            const lead =
+              headings[i] || sentence?.[0] || Array.from(text.slice(0, 256)).slice(0, 110).join('');
             if (!groups.has(lead)) groups.set(lead, []);
             groups.get(lead).push(i);
-            return lead + (lead.length < text.length && !sentence ? '…' : '');
+            return lead + (lead.length < text.length && !headings[i] && !sentence ? '…' : '');
           });
           for (const indexes of groups.values()) {
             if (indexes.length < 2) continue;
@@ -1999,9 +2520,15 @@
           }
           return 0;
         }
-        function mask(messages, terms, stats) {
-          // Never truncate a pasted list silently. Missing its last lines can
-          // leave personal details in the export.
+        // Detect ordinary email addresses locally. Never send the matching text to a service.
+        function addresses(text) {
+          if (!text.includes('@')) return [];
+          const mail =
+            /(?<![a-z0-9.!#$%&'*+/=?^_`{|}~-])[a-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[a-z0-9-]{1,63}(?:\.[a-z0-9-]{1,63})*\.[a-z]{2,63}(?![a-z0-9-])/gi;
+          return [...text.matchAll(mail)];
+        }
+        function mask(messages, terms, stats, hideEmails = false) {
+          // Reject overlong input in full. Silently dropping the last lines can leak data.
           if (terms.length > 1800 && size(terms) > 1800) throw Error('tooManyTerms');
           const words = [
             ...new Set(
@@ -2011,34 +2538,189 @@
                 .filter(Boolean)
             ),
           ];
-          if (!words.length) return messages;
+          if (!words.length && !hideEmails && !stats) return messages;
           const escaped = words
             .sort((a, b) => b.length - a.length)
-            .map((s) => s.replace(/[.*+?^$()|[\]\\]/g, '\\$&'));
-          // Match at every starting position, including inside a previous
-          // hit. Merge overlapping spans before writing any characters out.
-          const pattern = new RegExp('(?=(' + escaped.join('|') + '))', 'gu');
+            .map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+          const pattern = words.length ? new RegExp('(?=(' + escaped.join('|') + '))', 'gu') : null;
           const unseen = new Set(words);
+          let emails = 0;
           const result = messages.map((m) => {
             const source = m.text;
             let text = '',
               end = 0;
-            for (const hit of source.matchAll(pattern)) {
-              const value = hit[1];
-              if (stats && unseen.has(value)) {
-                // A longer alternative at this position also covers its prefixes.
-                for (const word of unseen) if (value.startsWith(word)) unseen.delete(word);
-              }
-              if (hit.index >= end) {
-                text += source.slice(end, hit.index) + '[redacted]';
+            const found = addresses(source);
+            emails += found.length;
+            // Merge the two ordered streams. Masking either one first could leave a
+            // partial name or address visible when the ranges overlap.
+            function cover(index, length) {
+              if (index >= end) {
+                text += source.slice(end, index) + '[redacted]';
                 if (stats) stats.replacements++;
               }
-              end = Math.max(end, hit.index + value.length);
+              end = Math.max(end, index + length);
             }
+            let pos = 0;
+            function coverMailBefore(limit) {
+              if (!hideEmails) return;
+              while (pos < found.length && found[pos].index <= limit) {
+                const hit = found[pos++];
+                cover(hit.index, hit[0].length);
+              }
+            }
+            if (pattern)
+              for (const hit of source.matchAll(pattern)) {
+                const value = hit[1];
+                if (stats && unseen.has(value))
+                  for (const word of unseen) if (value.startsWith(word)) unseen.delete(word);
+                coverMailBefore(hit.index);
+                cover(hit.index, value.length);
+              }
+            coverMailBefore(Infinity);
             return end ? { ...m, text: text + source.slice(end) } : m;
           });
-          if (stats) stats.unmatched = unseen.size;
+          if (stats) {
+            stats.unmatched = unseen.size;
+            if (emails || 'emails' in stats) stats.emails = emails;
+          }
           return result;
+        }
+        // Article nodes have a fixed vocabulary. Text from a chat never supplies
+        // a tag, attribute, URL or executable content, even if it resembles HTML.
+        function tag(name, children, attrs = {}) {
+          return { name, children, attrs };
+        }
+        function inline(text) {
+          const parts = [];
+          let start = 0;
+          for (const hit of text.matchAll(/`([^`\n]+)`|\*\*([^*\n]+)\*\*|\[redacted\]/g)) {
+            if (hit.index > start) parts.push(text.slice(start, hit.index));
+            if (hit[1]) parts.push(tag('code', [hit[1]]));
+            else if (hit[2]) parts.push(tag('strong', [hit[2]]));
+            else parts.push(tag('span', [hit[0]], { class: 'withheld' }));
+            start = hit.index + hit[0].length;
+          }
+          if (start < text.length) parts.push(text.slice(start));
+          return parts;
+        }
+        function blocks(text) {
+          const lines = text.replace(/\r\n?/g, '\n').split('\n');
+          const out = [];
+          let i = 0;
+          const code = (rows) => tag('pre', [tag('code', [rows.join('\n')])]);
+          const fenceStart = /^ {0,3}(`{3,}|~{3,})[ \t]*[\w+#.-]*[ \t]*$/;
+          const divider = /^ {0,3}\|?(?:[ \t]*:?-{3,}:?[ \t]*\|)+[ \t]*:?-{3,}:?[ \t]*\|?[ \t]*$/;
+          const cells = (row) =>
+            row
+              .trim()
+              .replace(/^\||\|$/g, '')
+              .split('|')
+              .map((s) => s.trim());
+          const tableRow = (row, name) =>
+            tag(
+              'tr',
+              cells(row).map((v) => tag(name, inline(v)))
+            );
+          while (i < lines.length) {
+            const line = lines[i++];
+            if (!line.trim()) continue;
+            const fence = fenceStart.exec(line);
+            if (fence) {
+              const row = [];
+              while (i < lines.length) {
+                const next = lines[i++],
+                  trimmed = next.trim();
+                if (trimmed.startsWith(fence[1]) && /^(?:`+|~+)$/.test(trimmed)) break;
+                row.push(next);
+              }
+              out.push(code(row));
+            } else if (line.startsWith('    ')) {
+              const row = [line.slice(4)];
+              while (i < lines.length && lines[i].startsWith('    ')) row.push(lines[i++].slice(4));
+              out.push(code(row));
+            } else if (/^ {0,3}#{1,6}\s+/.test(line)) {
+              out.push(tag('h3', inline(line.replace(/^ {0,3}#{1,6}\s+/, ''))));
+            } else if (line.includes('|') && i < lines.length && divider.test(lines[i])) {
+              const rows = [];
+              i++;
+              while (i < lines.length && lines[i].includes('|'))
+                rows.push(tableRow(lines[i++], 'td'));
+              out.push(
+                tag(
+                  'div',
+                  [tag('table', [tag('thead', [tableRow(line, 'th')]), tag('tbody', rows)])],
+                  { class: 'table-wrap' }
+                )
+              );
+            } else {
+              const rows = [line];
+              while (
+                i < lines.length &&
+                lines[i].trim() &&
+                !lines[i].startsWith('    ') &&
+                !fenceStart.test(lines[i]) &&
+                !/^ {0,3}#{1,6}\s+/.test(lines[i]) &&
+                !(lines[i].includes('|') && divider.test(lines[i + 1] || ''))
+              )
+                rows.push(lines[i++]);
+              out.push(tag('p', inline(rows.join('\n'))));
+            }
+          }
+          return out;
+        }
+        function speaker(m, zh) {
+          return m.role === 'user' ? (zh ? '我' : 'You') : zh ? '助手' : 'Assistant';
+        }
+        function plain(messages, zh) {
+          return messages.map((m) => speaker(m, zh) + '\n' + m.text).join('\n\n');
+        }
+        function section(m, i, zh) {
+          return tag('section', [
+            tag('h2', [tag('span', [String(i + 1).padStart(2, '0')]), speaker(m, zh)]),
+            tag('div', blocks(m.text), { dir: 'auto' }),
+          ]);
+        }
+        function serialize(node) {
+          if (typeof node === 'string')
+            return node.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          const attrs = Object.entries(node.attrs)
+            .map(([k, v]) => ' ' + k + '="' + v + '"')
+            .join('');
+          return (
+            '<' +
+            node.name +
+            attrs +
+            '>' +
+            node.children.map(serialize).join('') +
+            '</' +
+            node.name +
+            '>'
+          );
+        }
+        function transcript(messages, zh = false) {
+          return messages.map((m, i) => serialize(section(m, i, zh))).join('\n');
+        }
+        function documentText(messages, zh, style) {
+          if (!messages.length) throw Error('empty');
+          const title = zh ? '对话摘录' : 'Conversation';
+          return (
+            '<!doctype html>\n<html lang="' +
+            (zh ? 'zh-CN' : 'en') +
+            '"><head><meta charset="utf-8">\n' +
+            "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\">\n" +
+            '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+            '<meta name="format-detection" content="telephone=no,email=no,address=no">' +
+            '<meta name="referrer" content="no-referrer"><title>' +
+            title +
+            '</title>\n' +
+            '<style>body{margin:0;background:#fff;color:#20211f} @media (prefers-color-scheme:dark){body{background:#191919;color:#f3f3f3}}' +
+            style +
+            '</style></head>\n<body><main class="reading" aria-label="' +
+            title +
+            '">' +
+            transcript(messages, zh) +
+            '</main></body></html>\n'
+          );
         }
         // A character means one Unicode code point. All headings, whitespace and
         // indentation count. Lines are literal Markdown code so links stay inert.
@@ -2172,7 +2854,9 @@
               continue;
             }
             // Only read the archive directory and conversation entries, never media.
-            const tail = new DataView(await file.slice(Math.max(0, file.size - 65557)).arrayBuffer());
+            const tail = new DataView(
+              await file.slice(Math.max(0, file.size - 65557)).arrayBuffer()
+            );
             const u = (v, i) => v.getUint32(i, true),
               s = (v, i) => v.getUint16(i, true);
             let e = tail.byteLength - 22;
@@ -2192,7 +2876,9 @@
               found = false;
             for (let i = 0; i < n; i++) {
               if (u(cd, p) !== 0x02014b50) throw Error('zip');
-              const name = new TextDecoder().decode(new Uint8Array(cd.buffer, p + 46, s(cd, p + 28)));
+              const name = new TextDecoder().decode(
+                new Uint8Array(cd.buffer, p + 46, s(cd, p + 28))
+              );
               const method = s(cd, p + 10),
                 expected = u(cd, p + 16),
                 cl = u(cd, p + 20),
@@ -2241,6 +2927,60 @@
             parent,
             message: { author: { role }, content: { content_type: 'text', parts: [value] } },
           });
+          if (kind === 'photos')
+            return [
+              {
+                title: text('Sharing photos', '分享照片'),
+                current_node: 'email-reply',
+                mapping: {
+                  question: row(
+                    null,
+                    'user',
+                    text(
+                      'Tell the cycling club the photos are ready.',
+                      '周六骑行的照片修好了，帮我在群里说一声。'
+                    )
+                  ),
+                  draft: row(
+                    'question',
+                    'assistant',
+                    text(
+                      'The photos from Saturday’s ride are in our shared album.',
+                      '周六骑行的照片已经放进共享相册了，大家自取。'
+                    )
+                  ),
+                  private: row(
+                    'draft',
+                    'user',
+                    text('Offer to send the originals by direct message.', '想要原片的可以私信我。')
+                  ),
+                  'private-reply': row(
+                    'private',
+                    'assistant',
+                    text(
+                      'For full-resolution copies, send me the photo numbers in a direct message.',
+                      '想要原片的朋友，把照片编号私信发给我就行。'
+                    )
+                  ),
+                  email: row(
+                    'draft',
+                    'user',
+                    text(
+                      'Ask for photo numbers at sam@example.org.',
+                      '请大家把照片编号发到 lin@example.org。'
+                    )
+                  ),
+                  'email-reply': row(
+                    'email',
+                    'assistant',
+                    text(
+                      'For originals, email your photo numbers to sam@example.org.',
+                      '需要原片的话，把照片编号发到 lin@example.org 就好。'
+                    )
+                  ),
+                },
+              },
+            ];
           if (kind === 'chatgpt')
             return [
               {
@@ -2265,11 +3005,18 @@
                     'user',
                     text('Make it JSONL, one record per line.', '改成 JSONL，每行一条。')
                   ),
-                  f: row('c', 'assistant', '    {"sku":"0007","qty":12}\n    {"sku":"0042","qty":5}'),
+                  f: row(
+                    'c',
+                    'assistant',
+                    '    {"sku":"0007","qty":12}\n    {"sku":"0042","qty":5}'
+                  ),
                   d: row(
                     'b',
                     'user',
-                    text('Add a warehouse field with the value A1.', '加一列 warehouse，值都填 A1。')
+                    text(
+                      'Add a warehouse field with the value A1.',
+                      '加一列 warehouse，值都填 A1。'
+                    )
                   ),
                   e: row(
                     'd',
@@ -2359,6 +3106,11 @@
           excerpt,
           matchingPath,
           mask,
+          plain,
+          transcript,
+          section,
+          blocks,
+          documentText,
           size,
           split,
           pack,
@@ -2372,6 +3124,39 @@
 
       const $ = (id) => document.getElementById(id);
       const labels = {
+        read: ['Reader', '阅读版'],
+        format: ['Export format', '导出格式'],
+        readPreview: ['Reading preview', '阅读版预览'],
+        readFile: ['Save HTML', '保存 HTML'],
+        print: ['Print / PDF', '打印 / PDF'],
+        singleHint: [
+          'One offline HTML file. The original title and date are left out.',
+          '保存为单个网页文件，断网也能读。不包含原标题和日期。',
+        ],
+        help: ['Which file do I need?', '从哪里获取文件？'],
+        guideFile: [
+          'Open the ZIP from a ChatGPT or Claude data export. You can also drop it anywhere on this page.',
+          '打开 ChatGPT 或 Claude 导出的 ZIP 压缩包，也可以把它直接拖到这个页面。',
+        ],
+        guideSplit: [
+          'Already unzipped it? Choose conversations.json or select all the numbered conversation files together.',
+          '已经解压了？打开 conversations.json。如果有多份带编号的对话文件，请一次选中它们。',
+        ],
+        gptGuide: ['ChatGPT instructions', 'ChatGPT 导出说明'],
+        claudeGuide: ['Claude instructions', 'Claude 导出说明'],
+        guidePrivacy: [
+          'These links open the official help sites. Your archive stays on this device.',
+          '以上链接会打开官方帮助页面。对话文件只在本机读取。',
+        ],
+        hideSelection: ['Redact this text', '隐藏这段文字'],
+        maskAdded: ['Redacted in export', '导出时将隐藏这段文字'],
+        rangeTip: [
+          'Shift-click a checkbox to select a range.',
+          '按住 Shift 点复选框，可连选多条。',
+        ],
+        plain: ['Copy text', '复制正文'],
+        fullView: ['Full preview', '完整预览'],
+        readSample: ['Save HTML', '保存 HTML'],
         empty: ['Export a conversation branch', '导出对话分支'],
         formats: [
           'ChatGPT or Claude exports in ZIP or JSON format',
@@ -2382,6 +3167,7 @@
         examples: ['Example', '示例'],
         gitExample: ['Git file history', 'Git 文件历史'],
         csvExample: ['CSV to JSON', 'CSV 转 JSON'],
+        photoExample: ['Sharing photos', '分享照片'],
         pickRoute: ['Choose a follow-up', '选择一条追问'],
         editSample: ['Edit example', '编辑示例'],
         saveSample: ['Save .md', '保存 .md'],
@@ -2489,6 +3275,136 @@
         skippedRows = 0;
       const small = matchMedia('(max-width:920px)');
 
+      let format = 'read',
+        cleanRows = [],
+        demoRows = [],
+        lastCheck = -1;
+      function mount(node, query = '') {
+        if (query && typeof node === 'string') {
+          const frag = document.createDocumentFragment();
+          messageText(frag, node, query);
+          return frag;
+        }
+        if (typeof node === 'string') return document.createTextNode(node);
+        const el = document.createElement(node.name);
+        for (const [attr, value] of Object.entries(node.attrs)) el.setAttribute(attr, value);
+        for (const child of node.children) el.append(mount(child, query));
+        return el;
+      }
+      function readInto(view, rows, options = {}) {
+        const { start = 0, shared = rows.length, short = false } = options;
+        const content = document.createDocumentFragment();
+        let length = 0;
+        for (let i = start; i < rows.length; i++) {
+          const m = rows[i];
+          const clipped = short && m.text.length > 8000;
+          const row = clipped ? { ...m, text: m.text.slice(0, 8000) + '…' } : m;
+          const block = mount(Kit.section(row, i, zh));
+          if (i >= shared) block.classList.add('follow');
+          content.append(block);
+          length += m.text.length;
+          if (short && (i - start === 7 || length >= 8000)) {
+            if (clipped || i + 1 < rows.length) {
+              const more = element('button', t('fullView'), 'link');
+              more.onclick = review;
+              content.append(more);
+            }
+            break;
+          }
+        }
+        view.replaceChildren(content);
+        view.scrollTop = 0;
+      }
+      function showFormat() {
+        const read = format === 'read';
+        for (const group of document.querySelectorAll('[data-format]')) {
+          group.setAttribute('aria-label', t('format'));
+          for (const b of group.children)
+            b.setAttribute('aria-pressed', String(b.dataset.mode === format));
+        }
+        $('sampleRead').hidden = $('liveRead').hidden = $('reviewRead').hidden = !read;
+        $('sampleText').hidden = $('liveText').hidden = $('reviewText').hidden = read;
+        $('singleHint').hidden = $('print').hidden = !read;
+        $('splitLimit').hidden = $('partNav').hidden = read;
+        $('liveLabel').textContent = $('reviewTitle').textContent = t(
+          read ? 'readPreview' : 'preview'
+        );
+        for (const name of ['sampleRead', 'liveRead', 'reviewRead'])
+          $(name).setAttribute('aria-label', t('readPreview'));
+        $('saveSample').querySelector('span').textContent = t(read ? 'readSample' : 'saveSample');
+        $('copySample').querySelector('span').textContent = t(read ? 'plain' : 'copy');
+      }
+      for (const btn of document.querySelectorAll('[data-mode]')) {
+        btn.onclick = () => {
+          format = btn.dataset.mode;
+          showFormat();
+          showExample();
+          if (chats.length) update();
+        };
+      }
+      function saveReader(rows, name) {
+        if (!rows.length) return;
+        const bytes = Kit.documentText(rows, zh, $('readingStyle').textContent);
+        downloadBlob(new Blob([bytes], { type: 'text/html;charset=utf-8' }), name + '.html');
+      }
+      $('help').onclick = () => $('guide').showModal();
+      $('closeGuide').onclick = () => $('guide').close();
+      $('hideEmails').onchange = () => update(true, undefined, true);
+      $('print').onclick = () => window.print();
+      window.addEventListener('beforeprint', () => {
+        // Never print the archive list, original conversation, rules or unselected replies.
+        readInto($('printCopy'), chats.length ? cleanRows : demoRows);
+      });
+      window.addEventListener('afterprint', () => $('printCopy').replaceChildren());
+      // Only offer a literal selection from a visible message, never UI text.
+      let phrase = '';
+      function clearPhrase() {
+        phrase = '';
+        $('maskSelection').hidden = true;
+      }
+      function offerRedaction() {
+        const selection = document.getSelection();
+        if (
+          !selection?.rangeCount ||
+          selection.isCollapsed ||
+          $('drawer').open ||
+          $('review').open ||
+          $('manual').open ||
+          !chats.length
+        )
+          return clearPhrase();
+        const range = selection.getRangeAt(0);
+        const common = range.commonAncestorContainer;
+        const body = (common.nodeType === 1 ? common : common.parentElement)?.closest('.msg .body');
+        const value = selection.toString().trim();
+        if (!body || !value || value.includes('\n') || Kit.size(value) > 1800) return clearPhrase();
+        const message = thread[Number(body.closest('.msg').dataset.index)];
+        if (!message?.text.includes(value)) return clearPhrase();
+        const bounds = range.getBoundingClientRect();
+        if (!bounds.width || !bounds.height) return clearPhrase();
+        phrase = value;
+        const button = $('maskSelection');
+        button.hidden = false;
+        button.style.left =
+          Math.max(6, Math.min(innerWidth - button.offsetWidth - 6, bounds.left)) + 'px';
+        button.style.top =
+          (bounds.top > 55 ? bounds.top - button.offsetHeight - 6 : bounds.bottom + 6) + 'px';
+      }
+      document.addEventListener('selectionchange', offerRedaction);
+      $('reader').addEventListener('scroll', clearPhrase);
+      $('maskSelection').onmousedown = (event) => event.preventDefault();
+      $('maskSelection').onclick = () => {
+        if (!phrase) return;
+        const terms = $('terms');
+        if (!terms.value.split('\n').some((s) => s.trim() === phrase))
+          terms.value = [terms.value.trim(), phrase].filter(Boolean).join('\n');
+        document.getSelection()?.removeAllRanges();
+        clearPhrase();
+        $('redactions').open = true;
+        update(true, undefined, true);
+        if (small.matches) openDrawer('transfer');
+        else notice(Kit.size(terms.value) > 1800 ? t('tooManyTerms') : t('maskAdded'));
+      };
       function notice(text) {
         clearTimeout(timeout);
         $('notice').textContent = text;
@@ -2514,6 +3430,7 @@
         $('webTools').hidden = !['http:', 'https:'].includes(location.protocol);
         $('lang').textContent = local('中文', 'English');
         document.querySelectorAll('[data-t]').forEach((el) => (el.textContent = t(el.dataset.t)));
+        showFormat();
         showExample();
         $('query').placeholder = t('search');
         $('jump').title = t('jump');
@@ -2698,37 +3615,42 @@
         const row = element('section', '', 'msg'),
           check = document.createElement('input');
         const speaker = m.role === 'user' ? t('user') : c.source;
+        row.dataset.index = String(i);
         check.id = 'check-' + i;
         check.type = 'checkbox';
         check.checked = !c.excluded.has(m.id);
         check.setAttribute('aria-label', speaker + ' · ' + m.text.slice(0, 70));
+        check.onclick = (event) => {
+          if (event.shiftKey && lastCheck >= 0) {
+            const first = Math.min(i, lastCheck),
+              last = Math.max(i, lastCheck);
+            Kit.select(c, thread.slice(first, last + 1), check.checked);
+            for (let j = first; j <= last; j++) $('check-' + j).checked = check.checked;
+          }
+          lastCheck = i;
+        };
         check.onchange = () => {
           Kit.select(c, [m], check.checked);
           update();
         };
         const label = element('label');
         label.htmlFor = check.id;
+        label.dataset.number = String(i + 1).padStart(2, '0');
         label.append(element('strong', speaker), element('small', t('excluded')));
-        const body = element('div', '', 'body');
+        const body = element('div', '', 'body reading');
         body.dir = 'auto';
-        const paragraphs = m.text.split('\n\n');
-        for (const [j, paragraph] of paragraphs.entries()) {
-          const code =
-            paragraph.startsWith('    ') &&
-            paragraph.split('\n').every((line) => line.startsWith('    '));
-          if (code) {
-            const block = element('code');
-            messageText(block, paragraph.replace(/^    /gm, ''), query);
-            body.append(block);
-          } else {
-            if (j) body.append('\n\n');
-            messageText(body, paragraph, query);
-          }
+        for (const node of Kit.blocks(m.text)) body.append(mount(node, query));
+        // Searching for literal Markdown can cross formatting boundaries.
+        if (query && m.text.toLowerCase().includes(query) && !body.querySelector('mark')) {
+          body.replaceChildren();
+          messageText(body, m.text, query);
         }
         row.append(check, label, body);
         return row;
       }
       function display(reset, forkStart) {
+        lastCheck = -1;
+        clearPhrase();
         const c = chats[active],
           box = $('messages');
         box.replaceChildren();
@@ -2752,10 +3674,15 @@
         if (c?.omitted) warnings.push(t('warn'));
         $('warn').hidden = !warnings.length;
         $('warn').textContent = warnings.join(' ');
-        $('length').textContent = local(number(thread.length, 'message'), thread.length + ' 条消息');
+        $('length').textContent = local(
+          number(thread.length, 'message'),
+          thread.length + ' 条消息'
+        );
         $('jump').hidden = !forks.length;
         $('jump').textContent =
-          c && forks.length ? local(c.leaves.length + ' branches', c.leaves.length + ' 个分支') : '';
+          c && forks.length
+            ? local(c.leaves.length + ' branches', c.leaves.length + ' 个分支')
+            : '';
         if (!thread.length && !forks.length)
           box.append(element('p', t(c ? 'blank' : 'load'), 'note'));
         const query = $('query').value.trim().toLowerCase().slice(0, 500);
@@ -2783,7 +3710,7 @@
           meter.append(progress);
         }
       }
-      function update(reset = true, forkStart) {
+      function update(reset = true, forkStart, findRedaction = false) {
         const selected = Kit.selected(chats[active], thread),
           count = selected.length,
           excluded = thread.length - count;
@@ -2791,7 +3718,7 @@
         $('all').checked = !!thread.length && !excluded;
         $('all').indeterminate = count > 0 && excluded > 0;
         const budget = $('budget').valueAsNumber;
-        const stats = { replacements: 0 },
+        const stats = { replacements: 0, emails: 0 },
           terms = $('terms').value,
           notes = [];
         reveal = null;
@@ -2803,16 +3730,36 @@
         }
         let reason = importStatus ? t(importStatus) : t('none');
         try {
-          pages = importStatus ? [] : Kit.split(Kit.mask(selected, terms, stats), budget, zh, reveal);
+          cleanRows = importStatus ? [] : Kit.mask(selected, terms, stats, $('hideEmails').checked);
+          if (format === 'read' && findRedaction) {
+            const changed = cleanRows.find((m, i) => m.text !== selected[i].text);
+            if (changed) reveal = { id: changed.id };
+          }
+          pages =
+            format === 'read'
+              ? cleanRows.length
+                ? [Kit.plain(cleanRows, zh)]
+                : []
+              : Kit.split(cleanRows, budget, zh, reveal);
         } catch (e) {
           pages = [];
+          cleanRows = [];
           reason = t(
             e.message === 'budget' ? 'bad' : e.message === 'tooManyTerms' ? 'tooManyTerms' : 'limit'
           );
         }
         if (reset || page >= pages.length) page = pages.length ? (reveal?.part ?? 0) : 0;
         const n = pages.length;
+        $('source').textContent =
+          (chats[active]?.source || '') +
+          (stats.replacements ? local(' · Original', ' · 原文') : '');
         showSelection(count);
+        $('rangeTip').hidden = thread.length < 10;
+        $('emailOption').hidden = !stats.emails && !$('hideEmails').checked;
+        $('emailText').textContent = local(
+          'Hide detected emails (' + stats.emails + ')',
+          '隐藏识别到的邮箱（' + stats.emails + '）'
+        );
         $('count').textContent = n
           ? local(
               count + ' of ' + number(thread.length, 'message'),
@@ -2821,7 +3768,12 @@
           : reason;
         if (excluded) notes.push(local(excluded + ' excluded', '已排除 ' + excluded + ' 条'));
         if (stats.replacements)
-          notes.push(local(stats.replacements + ' redacted', '已隐藏 ' + stats.replacements + ' 处'));
+          notes.push(
+            local(
+              stats.replacements + ' redacted in export',
+              '导出时隐藏 ' + stats.replacements + ' 处'
+            )
+          );
         const noHits = !!(n && stats.unmatched);
         if (noHits)
           notes.push(
@@ -2839,11 +3791,17 @@
           .filter(Boolean)
           .join(' ');
         $('save').querySelector('span').textContent = $('download').textContent = t(
-          n > 1 ? 'zip' : 'save'
+          format === 'read' ? 'readFile' : n > 1 ? 'zip' : 'save'
         );
-        $('copy').querySelector('span').textContent = t(n > 1 ? 'copyPart' : 'copy');
-        $('copy').disabled = $('save').disabled = $('inspect').disabled = $('download').disabled = !n;
-        $('pager').hidden = !n;
+        $('copy').querySelector('span').textContent = t(
+          format === 'read' ? 'plain' : n > 1 ? 'copyPart' : 'copy'
+        );
+        $('copy').disabled =
+          $('save').disabled =
+          $('inspect').disabled =
+          $('download').disabled =
+            !n;
+        $('pager').hidden = !n || format === 'read';
         turn();
       }
       function previewAt(node, text) {
@@ -2865,11 +3823,29 @@
         );
       }
       function turn() {
-        const text = pages[page] || '',
-          n = Kit.size(text);
-        $('live').hidden = !text || $('redactions').open;
-        previewAt($('liveText'), text);
-        previewAt($('reviewText'), $('review').open ? text : '');
+        const reading = format === 'read';
+        const text = pages[page] || '';
+        $('live').hidden = !text;
+        previewAt($('liveText'), reading ? '' : text);
+        previewAt($('reviewText'), !reading && $('review').open ? text : '');
+        const start = reveal
+          ? Math.max(
+              0,
+              cleanRows.findIndex((m) => m.id === reveal.id)
+            )
+          : 0;
+        $('liveLabel').textContent =
+          reading && start
+            ? local('Preview from message ' + (start + 1), '从第 ' + (start + 1) + ' 条预览')
+            : t(reading ? 'readPreview' : 'preview');
+        readInto($('liveRead'), reading ? cleanRows : [], { start, short: true });
+        const full = $('reviewRead');
+        if (reading && $('review').open) {
+          readInto(full, cleanRows);
+          if (start) full.children[start]?.scrollIntoView({ block: 'start' });
+        } else full.replaceChildren();
+        if (reading) return;
+        const n = Kit.size(text);
         $('position').textContent = page + 1 + ' / ' + pages.length;
         const single = pages.length === 1;
         const part = single ? '' : $('position').textContent + ' · ';
@@ -2892,13 +3868,16 @@
         $('file').value = '';
         $('query').value = '';
         $('terms').value = '';
+        $('hideEmails').checked = false;
+        $('printCopy').replaceChildren();
+        $('guide').close();
         $('redactions').open = false;
         $('review').close();
         closeManual();
         closeDrawer();
         $('home').scrollTop = 0;
         $('home').hidden = !!items.length;
-        if (!items.length) $('sampleText').scrollTop = $('sampleText').scrollHeight;
+        if (!items.length) showExample();
         $('workspace').hidden = !items.length;
         document.body.classList.toggle('editing', !!items.length);
         notice('');
@@ -2943,6 +3922,7 @@
       let samplePath = 0;
       function showExample() {
         const kind = $('exampleKind').value;
+        $('sampleMap').classList.toggle('prose', kind === 'photos');
         const chat = samples(kind)[0];
         const result = Kit.trace(chat, samplePath);
         const fork = result.forks[0];
@@ -2976,6 +3956,11 @@
         samplePreview(result.messages, fork.at);
       }
       function samplePreview(messages, shared) {
+        demoRows = messages;
+        readInto($('sampleRead'), messages, { shared });
+        const readView = $('sampleRead');
+        readView.scrollTop =
+          readView.scrollHeight > readView.clientHeight + 1 ? readView.scrollHeight : 0;
         const text = Kit.split(messages, 4000, zh)[0];
         const view = $('sampleText');
         const rows = text.split('\n');
@@ -2993,7 +3978,7 @@
         view.replaceChildren(body);
         // The final answer can be below the fold on a phone or in a long example.
         view.scrollTop = view.scrollHeight;
-        const amount = Kit.size(text);
+        const amount = Kit.size(format === 'read' ? Kit.plain(messages, zh) : text);
         $('sampleStats').textContent = local(
           number(messages.length, 'message') + ' · ' + number(amount, 'character'),
           messages.length + ' 条消息 · ' + amount + ' 个字符'
@@ -3020,18 +4005,22 @@
         $('manualText').focus();
         $('manualText').select();
       }
+      const sampleCopy = () =>
+        format === 'read' ? Kit.plain(demoRows, zh) : $('sampleText').textContent;
       $('copySample').onclick = async () => {
-        const view = $('sampleText'),
-          text = view.textContent;
+        const text = sampleCopy();
         try {
           await navigator.clipboard.writeText(text);
           if (!$('home').hidden) notice(t('copied'));
         } catch {
-          if ($('home').hidden || text !== view.textContent) return;
+          if ($('home').hidden || text !== sampleCopy()) return;
           manualCopy(text);
         }
       };
-      $('saveSample').onclick = () => saveParts([$('sampleText').textContent], 'example');
+      $('saveSample').onclick = () =>
+        format === 'read'
+          ? saveReader(demoRows, 'example')
+          : saveParts([$('sampleText').textContent], 'example');
       $('file').onchange = (e) => {
         openFiles(e.target.files);
         e.target.value = '';
@@ -3054,7 +4043,8 @@
       };
       $('query').oninput = () => {
         clearTimeout(delay);
-        for (const mark of $('messages').querySelectorAll('mark')) mark.replaceWith(mark.textContent);
+        for (const mark of $('messages').querySelectorAll('mark'))
+          mark.replaceWith(mark.textContent);
         delay = setTimeout(() => {
           show = 100;
           library();
@@ -3073,6 +4063,7 @@
         language();
       };
       $('all').onchange = () => {
+        lastCheck = -1;
         Kit.select(chats[active], thread, $('all').checked);
         for (const box of document.querySelectorAll('.msg input')) box.checked = $('all').checked;
         update();
@@ -3086,10 +4077,8 @@
           target.querySelector('[aria-pressed=true]').focus({ preventScroll: true });
         }
       };
-      $('redactions').ontoggle = () => {
-        $('live').hidden = !pages.length || $('redactions').open;
-      };
-      $('budget').oninput = $('terms').oninput = () => update();
+      $('budget').oninput = () => update();
+      $('terms').oninput = () => update(true, undefined, true);
       $('prev').onclick = $('back').onclick = () => {
         if (page > 0) {
           page--;
@@ -3107,13 +4096,17 @@
         $('reviewStatus').textContent = [$('warn').textContent, $('audit').textContent]
           .filter(Boolean)
           .join(' ');
+        clearPhrase();
         $('review').showModal();
         turn();
       }
       $('inspect').onclick = review;
       $('closeReview').onclick = () => $('review').close();
       $('review').onclose = () => {
-        if (!$('review').open) $('reviewText').textContent = '';
+        if (!$('review').open) {
+          $('reviewText').textContent = '';
+          $('reviewRead').replaceChildren();
+        }
       };
       $('copy').onclick = async () => {
         if (!pages.length) return;
@@ -3127,16 +4120,20 @@
           manualCopy(text);
         }
       };
-      $('save').onclick = $('download').onclick = () => saveParts(pages);
+      $('save').onclick = $('download').onclick = () =>
+        format === 'read' ? saveReader(cleanRows, 'conversation') : saveParts(pages);
       function saveParts(parts, basename = 'chatbranchkit') {
         if (!parts.length) return;
         const zip = parts.length > 1;
         const blob = zip
           ? Kit.pack(parts.map((p, i) => ['part-' + String(i + 1).padStart(5, '0') + '.md', p]))
           : new Blob(parts, { type: 'text/markdown;charset=utf-8' });
+        downloadBlob(blob, basename + '.' + (zip ? 'zip' : 'md'));
+      }
+      function downloadBlob(blob, filename) {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = basename + '.' + (zip ? 'zip' : 'md');
+        a.download = filename;
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 30000);
       }
@@ -3168,6 +4165,13 @@
       });
       replace([]);
       language();
+      // A fixed example link. No file paths, transcript text or settings are loaded from a URL.
+      if (location.hash === '#photos') {
+        $('exampleKind').value = 'photos';
+        showExample();
+        $('editSample').click();
+        if (small.matches) openDrawer('transfer');
+      }
     </script>
   </body>
 </html>
