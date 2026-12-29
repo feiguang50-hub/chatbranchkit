@@ -22,7 +22,7 @@ Shift-click a checkbox to select or clear a range. Press `/` to search across br
 
 ## Redact text
 
-Select a phrase in a message and use **Redact this text**, or type it under **Redact text**. The email checkbox matches common addresses in the selected messages. It can miss unusual addresses. Review names, phone numbers and other personal details yourself.
+Select a phrase in a message and use **Redact this text**, or type it under **Redact text**. The email checkbox matches common addresses in the selected messages. It can miss unusual addresses. After hiding emails, use **Find @** in the preview to visit any remaining @ or ＠ signs, including in other Markdown parts. Review names, phone numbers and other personal details before sharing.
 
 Enter one phrase per line, up to 1,800 characters in total. Matching is case-sensitive and ignores spaces around each entry. Overlapping hits merge. The preview, clipboard and download use `[redacted]` where the reader still shows the original text.
 

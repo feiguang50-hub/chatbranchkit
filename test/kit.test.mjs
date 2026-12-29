@@ -442,3 +442,35 @@ test('the photo sample exercises one address in two turns and no address in the 
     assert.doesNotMatch(k.plain(k.branch(chat, 1), zh), /@example/);
   }
 });
+test('redacting formatted addresses preserves both sides of the markup and table cells', () => {
+  const row = message(
+    [
+      '联系 **ops+march@example.org**，备用 `a@archive.test`。',
+      'Name|Email|Backup',
+      '---|---|---',
+      'Sam|sam@example.org|guide@example.org',
+      '|Lea|**lea@site.org**|`lea.other@example.net`|',
+    ].join('\n')
+  );
+  const stats = { replacements: 0 };
+  const [safe] = k.mask([row], '', stats, true);
+  assert.equal(stats.emails, 6);
+  assert.equal(stats.replacements, 6);
+  assert.equal(
+    safe.text,
+    [
+      '联系 **[redacted]**，备用 `[redacted]`。',
+      'Name|Email|Backup',
+      '---|---|---',
+      'Sam|[redacted]|[redacted]',
+      '|Lea|**[redacted]**|`[redacted]`|',
+    ].join('\n')
+  );
+  const rendered = k.transcript([safe]);
+  assert.doesNotMatch(rendered, /@|ops\+march/);
+  assert.match(rendered, /<td>Sam<\/td>/);
+  assert.match(rendered, /<code>\[redacted\]<\/code>/);
+  assert.equal(rendered.split('<td>').length - 1, 6);
+  const [plain] = k.mask([message('Write to sales|archive@example.com')], '', {}, true);
+  assert.equal(plain.text, 'Write to [redacted]');
+});

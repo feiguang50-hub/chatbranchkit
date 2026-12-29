@@ -2218,7 +2218,9 @@
     <dialog id="review" aria-labelledby="reviewTitle">
       <div class="row">
         <h2 id="reviewTitle"></h2>
-        <button id="closeReview" data-t="edit"></button>
+        <div class="pair">
+          <button id="findAt" hidden></button><button id="closeReview" data-t="edit"></button>
+        </div>
       </div>
       <p id="reviewStatus"></p>
       <article class="reading" id="reviewRead" tabindex="0"></article>
@@ -2520,12 +2522,46 @@
           }
           return 0;
         }
+        const divider = /^ {0,3}\|?(?:[ \t]*:?-{3,}:?[ \t]*\|)+[ \t]*:?-{3,}:?[ \t]*\|?[ \t]*$/;
         // Detect ordinary email addresses locally. Never send the matching text to a service.
         function addresses(text) {
           if (!text.includes('@')) return [];
+          // Treat table separators as boundaries just for detection. Keep offsets
+          // unchanged so that typed phrases and address matches still overlap.
+          if (text.includes('|')) {
+            const lines = text.split('\n');
+            for (let i = 1; i < lines.length; i++) {
+              if (!lines[i - 1].includes('|') || !divider.test(lines[i].trimEnd())) continue;
+              let row = i - 1;
+              while (row < lines.length && lines[row].includes('|')) {
+                lines[row] = lines[row].replaceAll('|', ' ');
+                row++;
+              }
+              i = row;
+            }
+            text = lines.join('\n').replace(/(@[a-z0-9.-]+)\|/gi, '$1 ');
+          }
           const mail =
             /(?<![a-z0-9.!#$%&'*+/=?^_`{|}~-])[a-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[a-z0-9-]{1,63}(?:\.[a-z0-9-]{1,63})*\.[a-z]{2,63}(?![a-z0-9-])/gi;
-          return [...text.matchAll(mail)];
+          const matches = [];
+          for (const hit of text.matchAll(mail)) {
+            const end = hit.index + hit[0].length;
+            let start = hit.index;
+            // Backticks and asterisks can occur in email addresses as well as
+            // Markdown. Only preserve a delimiter if it also closes the address.
+            for (const marker of ['***', '**', '*', '``', '`', '__', '_', '~~']) {
+              if (
+                hit[0].startsWith(marker) &&
+                text.startsWith(marker, end) &&
+                hit[0][marker.length] !== '@'
+              ) {
+                start += marker.length;
+                break;
+              }
+            }
+            matches.push({ index: start, length: end - start });
+          }
+          return matches;
         }
         function mask(messages, terms, stats, hideEmails = false) {
           // Reject overlong input in full. Silently dropping the last lines can leak data.
@@ -2565,7 +2601,7 @@
               if (!hideEmails) return;
               while (pos < found.length && found[pos].index <= limit) {
                 const hit = found[pos++];
-                cover(hit.index, hit[0].length);
+                cover(hit.index, hit.length);
               }
             }
             if (pattern)
@@ -2609,7 +2645,6 @@
           let i = 0;
           const code = (rows) => tag('pre', [tag('code', [rows.join('\n')])]);
           const fenceStart = /^ {0,3}(`{3,}|~{3,})[ \t]*[\w+#.-]*[ \t]*$/;
-          const divider = /^ {0,3}\|?(?:[ \t]*:?-{3,}:?[ \t]*\|)+[ \t]*:?-{3,}:?[ \t]*\|?[ \t]*$/;
           const cells = (row) =>
             row
               .trim()
@@ -3784,8 +3819,19 @@
                   '另有 ' + stats.unmatched + ' 项未匹配'
                 )
           );
+        const atLeft =
+          n &&
+          cleanRows.some((m) =>
+            $('hideEmails').checked
+              ? /[@＠]/.test(m.text)
+              : (!stats.emails && /\S[@＠]\S/u.test(m.text)) || /\S＠\S/u.test(m.text)
+          );
+        $('findAt').hidden = !atLeft;
+        $('findAt').textContent = local('Find @', '定位 @');
+        if (atLeft)
+          notes.push(local('Check remaining @ signs in Preview.', '预览里仍有 @，请核对。'));
         $('audit').hidden = !!importStatus || !notes.length;
-        $('audit').classList.toggle('attention', !!noHits);
+        $('audit').classList.toggle('attention', !!noHits || !!atLeft);
         $('audit').textContent = notes.join(' · ');
         $('reviewStatus').textContent = [$('warn').textContent, $('audit').textContent]
           .filter(Boolean)
@@ -4100,6 +4146,52 @@
         $('review').showModal();
         turn();
       }
+      // Search only the actual preview, including other Markdown parts.
+      // No highlights are written into the download, clipboard or print copy.
+      $('findAt').onclick = () => {
+        const reading = format === 'read';
+        const root = $(reading ? 'reviewRead' : 'reviewText');
+        const previous = root.querySelector('mark');
+        function next(after) {
+          const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+          if (after) walker.currentNode = after.firstChild;
+          while (walker.nextNode()) {
+            const node = walker.currentNode;
+            const pos = node.data.search(/[@＠]/);
+            if (pos === -1) continue;
+            const range = new Range();
+            range.setStart(node, pos);
+            range.setEnd(node, pos + 1);
+            const marker = document.createElement('mark');
+            range.surroundContents(marker);
+            if (previous && previous.isConnected) {
+              const parent = previous.parentNode;
+              previous.replaceWith(previous.textContent);
+              parent.normalize();
+            }
+            marker.scrollIntoView({ block: 'center', inline: 'nearest' });
+            return true;
+          }
+          return false;
+        }
+        if (next(previous)) return;
+        if (!reading) {
+          for (let i = 1; i < pages.length; i++) {
+            const part = (page + i) % pages.length;
+            if (/[@＠]/.test(pages[part])) {
+              page = part;
+              turn();
+              break;
+            }
+          }
+        }
+        if (previous?.isConnected) {
+          const parent = previous.parentNode;
+          previous.replaceWith(previous.textContent);
+          parent.normalize();
+        }
+        next();
+      };
       $('inspect').onclick = review;
       $('closeReview').onclick = () => $('review').close();
       $('review').onclose = () => {
