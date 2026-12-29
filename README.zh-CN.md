@@ -42,8 +42,17 @@ Markdown 把消息正文放在缩进代码块里。超过每段字符上限时�
 
 </details>
 
-## 本地测试
+## 本地开发与测试
 
-下载源码后直接打开 `index.html`。无需构建。使用 Node.js 22 或更高版本运行 `node --test`，测试直接读取页面内的转换代码和[示例文件](examples/)。
+直接使用时，下载源码后打开 `index.html` 即可，无需构建。源码拆分为 `src/` 目录（`template.html`、`styles/`、`core.js`、`app.js`），通过零依赖脚本 `scripts/build.mjs` 合成单文件 `index.html`。
+
+修改 `src/` 后，使用 Node.js 22 或更高版本重建并校验：
+
+```sh
+node scripts/build.mjs
+node scripts/build.mjs --check && node --test
+```
+
+测试直接读取 `index.html` 内的转换代码和[示例文件](examples/)。
 
 反馈格式问题时，请用保留字段结构的虚构数据替代私人记录。

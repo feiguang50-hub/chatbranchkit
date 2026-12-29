@@ -42,8 +42,17 @@ Only visible user and assistant text is exported. Attachments, tool calls, syste
 
 </details>
 
-## Local tests
+## Local development and tests
 
-Open `index.html` from a checkout. There is no build step. Run `node --test` with Node.js 22 or newer. The tests load the bundled converter and exercise it against the [sample exports](examples/).
+End users can open `index.html` directly from a checkout with no build step. Source files live under `src/` (`template.html`, `styles/`, `core.js`, `app.js`) and assemble into `index.html` via `scripts/build.mjs` (zero dependencies).
+
+After editing files in `src/`, rebuild and verify with Node.js 22 or newer:
+
+```sh
+node scripts/build.mjs
+node scripts/build.mjs --check && node --test
+```
+
+The tests load the bundled converter from `index.html` and exercise it against the [sample exports](examples/).
 
 When reporting parser bugs, use a small example with fictional data and the original field names.

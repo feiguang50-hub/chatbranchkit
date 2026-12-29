@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; font-src 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      name="description"
+      content="Choose a ChatGPT or Claude conversation branch. Save a readable offline HTML file or Markdown."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%23202020'/%3E%3Cg stroke='%23ffffff' stroke-width='2.5' fill='none'%3E%3Cpath d='M10 24V13m0 5h6c6 0 10-3 10-7'/%3E%3Ccircle cx='10' cy='27' r='3.5'/%3E%3Ccircle cx='10' cy='9' r='3.5'/%3E%3Ccircle cx='26' cy='8' r='3.5'/%3E%3C/g%3E%3C/svg%3E"
+    />
+    <title>ChatBranchKit</title>
+    <style id="readingStyle">/*__READING_STYLE__*/</style>
+    <style>
+/*__APP_STYLE__*/    </style>
+  </head>
+  <body>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      width="0"
+      height="0"
+      style="position: absolute"
+    >
+      <symbol id="folder" viewBox="0 0 24 24">
+        <path
+          d="M3 8V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v1M4.4 20h13.9a2 2 0 0 0 2-1.6l1.5-7a1.2 1.2 0 0 0-1.2-1.5H6.5a2 2 0 0 0-2 1.6l-1.1 6A2 2 0 0 0 5 20M3.4 18 3 8"
+        />
+      </symbol>
+      <symbol id="search" viewBox="0 0 24 24">
+        <circle cx="10.3" cy="10.3" r="7.4" />
+        <path d="m16 16 5 5" />
+      </symbol>
+      <symbol id="lock" viewBox="0 0 24 24">
+        <rect x="4" y="10" width="16" height="12" rx="2" />
+        <path d="M7 10V7a5 5 0 0 1 10 0v3" />
+      </symbol>
+      <symbol id="paper" viewBox="0 0 24 24"><path d="M5 2h9l5 5v14H5zm9 0v6h5" /></symbol>
+      <symbol id="eye" viewBox="0 0 24 24">
+        <path d="M2 12C7 2 17 2 22 12 17 22 7 22 2 12Z" />
+        <circle cx="12" cy="12" r="3.5" />
+      </symbol>
+      <symbol id="hide" viewBox="0 0 24 24">
+        <path
+          d="M3 21 21 3M5.4 16.4A19 19 0 0 1 2 12c4-6 8-8 14-6m3 2a16 16 0 0 1 3 4c-4 6-8 8-14 6m1-4a3.5 3.5 0 0 1 5-5m1 3a3 3 0 0 1-3 3"
+        />
+      </symbol>
+      <symbol id="export" viewBox="0 0 24 24">
+        <path d="M12 2v13m-5-5 5 5 5-5M3 15v5a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-5" />
+      </symbol>
+      <symbol id="clone" viewBox="0 0 24 24">
+        <rect x="3" y="6" width="14" height="15" rx="2" />
+        <path d="M8 6V4q0-2 2-2h9q2 0 2 2v12q0 2-2 2h-2" />
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5" /></symbol>
+      <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" /></symbol>
+      <symbol id="tree" viewBox="0 0 30 34">
+        <path d="M6 23V12m0 5h7c6 0 10-4 11-10" />
+        <circle cx="6" cy="27" r="4" />
+        <circle cx="6" cy="8" r="4" />
+        <circle cx="24" cy="5" r="4" />
+      </symbol>
+      <symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" /></symbol>
+      <symbol id="menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16" /></symbol>
+      <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
+      <symbol id="mdIcon" viewBox="0 0 24 20">
+        <rect x="1" y="3" width="22" height="14" rx="2" />
+        <path d="M5 13V7l3 3 3-3v6m6-6v6m-2.5-2.5L17 13l2.5-2.5" />
+      </symbol>
+      <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></symbol>
+    </svg>
+
+    <header id="bar">
+      <button class="bare" id="openLibrary" aria-haspopup="dialog">
+        <svg><use href="#menu" /></svg>
+      </button>
+      <div class="brand">
+        <svg><use href="#tree" /></svg>ChatBranchKit
+      </div>
+      <nav id="webTools" hidden>
+        <a href="./index.html" download="ChatBranchKit.html" data-t="offline"></a>
+        <a
+          href="https://github.com/feiguang50-hub/chatbranchkit"
+          target="_blank"
+          rel="noopener noreferrer"
+          >GitHub<svg><use href="#external" /></svg
+        ></a>
+      </nav>
+      <button class="bare" id="lang">中文</button>
+      <button id="openSettings" class="primary" aria-haspopup="dialog">
+        <span data-t="transfer"></span><svg><use href="#export" /></svg>
+      </button>
+    </header>
+    <input
+      type="file"
+      hidden
+      multiple
+      id="file"
+      accept=".zip,.json,application/json,application/zip"
+    />
+    <main id="home" aria-labelledby="homeTitle">
+      <div class="desk">
+        <div class="opening">
+          <div>
+            <h1 id="homeTitle" data-t="empty"></h1>
+            <p id="formats" data-t="formats"></p>
+          </div>
+          <button id="browse" class="primary" aria-describedby="formats">
+            <svg><use href="#folder" /></svg><span data-t="pick"></span>
+          </button>
+        </div>
+        <p id="homeIssue" role="status" hidden></p>
+        <div class="bench">
+          <section class="choicePane" aria-labelledby="exampleLabel">
+            <div class="benchBar">
+              <h2 id="exampleLabel" data-t="examples"></h2>
+              <label class="exampleSelect">
+                <select id="exampleKind" aria-labelledby="exampleLabel">
+                  <option value="claude" data-t="gitExample"></option>
+                  <option value="chatgpt" data-t="csvExample"></option>
+                  <option value="photos" data-t="photoExample"></option>
+                </select>
+                <svg><use href="#down" /></svg>
+              </label>
+            </div>
+            <div id="sampleMap">
+              <div class="stem">
+                <p id="sampleQuery"></p>
+                <code id="sampleReply"></code>
+              </div>
+              <div id="routes" role="radiogroup" aria-labelledby="routeLabel"></div>
+            </div>
+            <div class="benchFoot">
+              <span id="routeLabel" data-t="pickRoute"></span>
+              <button type="button" id="editSample" class="bare">
+                <span data-t="editSample"></span><svg><use href="#right" /></svg>
+              </button>
+            </div>
+          </section>
+          <section class="proof" aria-labelledby="sampleLabel">
+            <div class="benchBar">
+              <div class="format" role="group" id="sampleLabel" data-format>
+                <button type="button" data-mode="read" data-t="read"></button>
+                <button type="button" data-mode="md">Markdown</button>
+              </div>
+              <button class="bare" id="copySample">
+                <svg><use href="#clone" /></svg><span data-t="copy"></span>
+              </button>
+            </div>
+            <article class="reading" id="sampleRead" tabindex="0"></article>
+            <pre id="sampleText" hidden tabindex="0" aria-labelledby="sampleLabel"></pre>
+            <div class="benchFoot">
+              <span id="sampleStats" role="status"></span>
+              <button id="saveSample" class="bare">
+                <svg><use href="#export" /></svg><span data-t="saveSample"></span>
+              </button>
+            </div>
+          </section>
+        </div>
+        <div class="under">
+          <span class="local"
+            ><svg><use href="#lock" /></svg><span data-t="privacy"></span
+          ></span>
+          <button id="help" class="link" data-t="help" aria-haspopup="dialog"></button>
+        </div>
+      </div>
+    </main>
+    <main id="workspace" hidden>
+      <aside id="rail">
+        <button id="open">
+          <svg><use href="#folder" /></svg><span data-t="open"></span>
+        </button>
+
+        <div id="importIssue" hidden role="alert">
+          <p id="importText"></p>
+          <button class="link" id="resume" data-t="resume" hidden></button>
+        </div>
+        <label class="search"
+          ><svg><use href="#search" /></svg
+          ><input
+            id="query"
+            type="search"
+            autocomplete="off"
+            spellcheck="false"
+            aria-keyshortcuts="/"
+          /><kbd>/</kbd></label
+        >
+        <h2 id="collection"></h2>
+        <nav id="library"></nav>
+        <button class="bare" id="clear">
+          <svg><use href="#close" /></svg><span data-t="clear"></span>
+        </button>
+      </aside>
+      <article id="reader">
+        <div class="meta" id="meta">
+          <span
+            ><svg><use href="#paper" /></svg><span id="source"></span><i id="slash">/</i
+            ><time id="date"></time
+          ></span>
+          <label><input type="checkbox" id="all" /><span data-t="all"></span></label>
+        </div>
+        <h1 id="title" dir="auto"></h1>
+        <div id="byline"><span id="length"></span><button class="bare" id="jump"></button></div>
+        <p id="warn" role="status" hidden></p>
+        <div id="messages"></div>
+      </article>
+      <aside id="transfer">
+        <h2 data-t="transfer"></h2>
+        <div class="format" role="group" id="editFormat" data-format>
+          <button type="button" data-mode="read" data-t="read"></button>
+          <button type="button" data-mode="md">Markdown</button>
+        </div>
+        <section class="selection">
+          <strong id="count" aria-live="polite"></strong>
+          <div id="meter" aria-hidden="true"></div>
+          <p id="rangeTip" hidden data-t="rangeTip"></p>
+          <p id="audit" role="status" hidden></p>
+        </section>
+        <label id="emailOption" hidden
+          ><input id="hideEmails" type="checkbox" /><span id="emailText"></span
+        ></label>
+        <details id="redactions">
+          <summary>
+            <svg><use href="#hide" /></svg><span data-t="mask"></span
+            ><svg class="chevron"><use href="#down" /></svg>
+          </summary>
+          <label for="terms" class="note" data-t="maskHelp"></label>
+          <textarea id="terms" rows="3" spellcheck="false" autocomplete="off"></textarea>
+        </details>
+        <p id="singleHint" class="note" data-t="singleHint"></p>
+        <section class="limit" id="splitLimit">
+          <label for="budget" data-t="budget"></label>
+          <input id="budget" type="number" min="256" max="1000000" value="4000" step="1" required />
+        </section>
+        <div id="pager">
+          <button id="prev">←</button><span id="pageLabel" aria-live="polite"></span
+          ><button id="next">→</button>
+        </div>
+        <div class="actions">
+          <button class="primary" id="save">
+            <svg><use href="#export" /></svg><span></span>
+          </button>
+          <div class="pair">
+            <button id="copy">
+              <svg><use href="#clone" /></svg><span></span>
+            </button>
+            <button id="inspect" aria-haspopup="dialog">
+              <svg><use href="#eye" /></svg><span data-t="inspect"></span>
+            </button>
+          </div>
+        </div>
+        <section id="live" hidden>
+          <h2>
+            <svg><use href="#eye" /></svg><span id="liveLabel"></span>
+          </h2>
+          <article class="reading" id="liveRead" tabindex="0"></article>
+          <pre id="liveText" tabindex="0"></pre>
+        </section>
+      </aside>
+    </main>
+    <dialog id="drawer">
+      <button class="bare" id="shut">
+        <svg><use href="#close" /></svg>
+      </button>
+    </dialog>
+    <dialog id="review" aria-labelledby="reviewTitle">
+      <div class="row">
+        <h2 id="reviewTitle"></h2>
+        <div class="pair">
+          <button id="findAt" hidden></button><button id="closeReview" data-t="edit"></button>
+        </div>
+      </div>
+      <p id="reviewStatus"></p>
+      <article class="reading" id="reviewRead" tabindex="0"></article>
+      <pre id="reviewText" tabindex="0"></pre>
+      <div class="row">
+        <button id="print" data-t="print"></button>
+        <div class="pair" id="partNav">
+          <button id="back">←</button><span id="position" aria-live="polite"></span
+          ><button id="forward">→</button>
+        </div>
+        <button class="primary" id="download"></button>
+      </div>
+    </dialog>
+    <dialog id="manual" aria-labelledby="manualTitle">
+      <div class="row">
+        <label for="manualText" id="manualTitle" data-t="manual"></label>
+        <button id="done" data-t="close"></button>
+      </div>
+      <textarea id="manualText" rows="9" readonly spellcheck="false"></textarea>
+    </dialog>
+    <dialog id="guide" aria-labelledby="guideTitle">
+      <div class="row">
+        <h2 id="guideTitle" data-t="help"></h2>
+        <button id="closeGuide" data-t="close"></button>
+      </div>
+      <p data-t="guideFile"></p>
+      <p data-t="guideSplit"></p>
+      <div class="pair">
+        <a
+          href="https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data"
+          rel="noreferrer noopener"
+          target="_blank"
+          data-t="gptGuide"
+        ></a>
+        <a
+          href="https://support.claude.com/en/articles/9450526-export-your-claude-data"
+          rel="noreferrer noopener"
+          target="_blank"
+          data-t="claudeGuide"
+        ></a>
+      </div>
+      <p class="note" data-t="guidePrivacy"></p>
+    </dialog>
+    <button id="maskSelection" class="primary" hidden data-t="hideSelection"></button>
+    <article class="reading" id="printCopy" aria-hidden="true"></article>
+    <div id="notice" role="status" hidden></div>
+    <div id="drop" data-t="drop"></div>
+    <script id="core">/*__CORE_SCRIPT__*/</script>
+    <script>
+/*__APP_SCRIPT__*/    </script>
+  </body>
+</html>
